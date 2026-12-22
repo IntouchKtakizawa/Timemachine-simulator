@@ -14,6 +14,9 @@ export interface Save { journal: JournalEntry[]; visited: string[]; settings: Se
 
 const KEY = 'devfoundy.timemachine.v1';
 
+/** True when this browser has never saved anything. */
+export const firstRun: boolean = (() => { try { return localStorage.getItem(KEY) === null; } catch { return false; } })();
+
 const defaults = (): Save => ({
   journal: [], visited: [],
   settings: {

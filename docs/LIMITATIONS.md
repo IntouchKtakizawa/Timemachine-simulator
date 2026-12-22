@@ -1,7 +1,8 @@
 # Limitations
 
 ## History
-- About 50 of 141 sites and shards had a main claim checked by web search, often against secondary sources. The other roughly 90 were judged plausible but **not checked**. A historian has not reviewed any of it.
+- The main claim of each of the 87 `evidence` sites and shards was checked by web search, mostly against secondary sources read as search summaries. `reconstruction` and `speculative` entries were only partly checked. A historian has not reviewed any of it.
+- Unconfirmed side details remain: konbini hot meals, the medieval smith's horseshoes and nails, coal smoke feeding London's fogs, doctors' views on cholera in 1850, New York radio stations in 1920, details of the Arch of Titus relief, and the aqueduct falling evenly.
 - Many citations point to an institution's homepage, not to a page supporting the specific claim. Five sites refused automated checking (IPCC ×2, JR East, Met Police, UK Parliament).
 - Layouts are composite and compressed; distances and some monument sizes are not to scale.
 - Open questions: whether New York patrolmen still wore helmets in 1920; a 2024 study suggests the Athenian Hephaisteion (not shown) may have stood by 450 BCE.

@@ -11,6 +11,7 @@ export class Player {
   yaw = 0;
   pitch = 0;
   enabled = false;
+  allowLock = true;
   moving = false;
   onStep: (s: Surface, running: boolean) => void = () => {};
   private keys = new Set<string>();
@@ -25,7 +26,7 @@ export class Player {
     canvas.addEventListener('mousedown', () => {
       if (!this.enabled) return;
       this.dragging = true;
-      this.requestLock();
+      if (this.allowLock) this.requestLock();
     });
     addEventListener('mouseup', () => { this.dragging = false; });
     addEventListener('mousemove', (e) => {

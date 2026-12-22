@@ -5,7 +5,7 @@ import { Environment } from './core/environment';
 import { Player, resolve } from './core/player';
 import { Pipeline } from './core/post';
 import { PRESETS } from './core/quality';
-import { record, save, visit } from './core/store';
+import { firstRun, persist, record, save, visit } from './core/store';
 import type { PointOfInterest, World } from './core/types';
 import { DESTINATIONS } from './destinations/registry';
 import { capsule, type Capsule } from './kit/capsule';
@@ -21,6 +21,8 @@ interface Active {
   capsule: Capsule;
   markers: Map<string, THREE.Object3D>;
   hour: number;
+  /** Seconds until the weather next changes by itself. */
+  weatherIn: number;
 }
 
 interface Warp {
@@ -53,6 +55,7 @@ class Game {
   private wantCapture = false;
   private fps = 60;
   private frames: number[] = [];
+  private readonly firstRun = firstRun;
 
   constructor() {
     this.ui = new Ui(DESTINATIONS, {
@@ -88,6 +91,8 @@ class Game {
   private buildContext() { return { quality: this.quality, renderer: this.renderer }; }
   private labActions() { return { openTimeline: () => this.ui.timeline(this.lastDestination), openJournal: () => this.openPanel('journal') }; }
   private lastDestination: string | null = 'egypt';
+  /** Seconds between natural weather changes; a manual choice holds four times as long. */
+  private weatherEvery = 150;
 
   private makePipeline(): void {
     this.pipeline?.dispose();
@@ -121,7 +126,7 @@ class Game {
         markers.set(c.id, m);
       }
     }
-    return { id, world, env, capsule: machine, markers, hour: world.startHour };
+    return { id, world, env, capsule: machine, markers, hour: world.startHour, weatherIn: this.weatherEvery };
   }
 
   /** Make `a` the live world: player at spawn, audio zones, HUD. */
@@ -152,6 +157,7 @@ class Game {
     this.player.enabled = true;
     canvas.focus();
     this.prepareTextures();
+    this.autoPreset();
   }
 
   /** Generate texture sets during idle lab time so travel does not stall on them. */
@@ -177,7 +183,7 @@ class Game {
     else if (e.code === 'KeyO') toggle('settings');
     else if (e.code === 'KeyP') toggle('photo');
     else if (e.code === 'KeyE') { if (this.ui.panelName === 'poi') this.closePanel(); else if (!this.ui.panelName) this.focus?.use(); }
-    else if (e.code === 'KeyT' && this.active.id === null) { this.releaseForPanel(); this.ui.timeline(this.lastDestination); }
+    else if (e.code === 'KeyT' && this.active.id === null) { if (this.ui.panelName === 'photo') this.leavePhoto(); this.releaseForPanel(); this.ui.timeline(this.lastDestination); }
     else if (e.code === 'KeyR' && this.active.id !== null) this.travel(null);
   }
 
@@ -188,6 +194,7 @@ class Game {
 
   private openPanel(name: 'journal' | 'settings' | 'photo'): void {
     if (!this.started || this.warp) return;
+    if (this.ui.panelName === 'photo') this.leavePhoto();
     this.releaseForPanel();
     const a = this.active;
     if (name === 'journal') this.ui.journal(a.id ? { sites: a.world.pois.length, knowledge: a.world.collectibles.length } : { sites: 0, knowledge: 0 });
@@ -195,31 +202,42 @@ class Game {
     if (name === 'photo') {
       this.ui.photoMode(a.hour, a.world.skyKeys.length > 1);
       this.player.enabled = true; // keep composing: move and look while the toolbar is open
+      this.player.allowLock = false; // drag to look, so the toolbar stays clickable
       a.markers.forEach((m) => { m.visible = false; });
     }
   }
 
   private closePanel(): void {
-    const was = this.ui.panelName;
+    if (this.ui.panelName === 'photo') this.leavePhoto();
     this.ui.close();
-    if (was === 'photo') {
-      this.ui.setHud(true, this.active.id === null);
-      this.pipeline.setEffect('filterMode', 0);
-      this.pipeline.camera.fov = BASE_FOV;
-      this.pipeline.camera.updateProjectionMatrix();
-      this.active.markers.forEach((m) => { m.visible = true; });
-    }
     this.player.enabled = true;
     canvas.focus();
   }
 
+  private leavePhoto(): void {
+    this.ui.close();
+    this.ui.setHud(true, this.active.id === null);
+    this.player.allowLock = true;
+    this.pipeline.setEffect('filterMode', 0);
+    this.pipeline.camera.fov = BASE_FOV;
+    this.pipeline.camera.updateProjectionMatrix();
+    this.active.markers.forEach((m) => { m.visible = true; });
+  }
+
+  /** Player's choice: apply it and leave it alone for a while. */
   private setWeather(w: World['weather'][number]): void {
+    this.active.weatherIn = this.weatherEvery * 4;
+    this.changeWeather(w);
+  }
+
+  private changeWeather(w: World['weather'][number]): void {
     this.active.env.setWeather(w);
     this.audio.setWeather(w);
   }
 
   private travel(target: string | null): void {
     if (this.warp || target === this.active.id) return;
+    if (this.ui.panelName === 'photo') this.leavePhoto();
     this.ui.close();
     this.releaseForPanel();
     this.ui.setHud(false);
@@ -255,6 +273,10 @@ class Game {
       this.pipeline.setEffect('flash', 0);
       this.pipeline.camera.fov = BASE_FOV;
       this.pipeline.camera.updateProjectionMatrix();
+      old.capsule.setCharge(0);
+      this.pipeline.setGrade(old.world.grade);
+      this.audio.setZones([...old.world.audio]);
+      this.audio.setWeather(old.env.weather);
       return;
     }
     w.next = next;
@@ -330,6 +352,11 @@ class Game {
   private tickWorld(a: Active, dt: number): void {
     if (a.id !== null && this.ui.panelName !== 'photo') a.hour = (a.hour + (dt * 24) / save.settings.dayLength) % 24;
     const hour = this.ui.panelName === 'photo' ? this.photo.hour : a.hour;
+    if (a.id !== null && a.world.weather.length > 1 && this.ui.panelName !== 'photo' && (a.weatherIn -= dt) <= 0) {
+      const others = a.world.weather.filter((w) => w !== a.env.weather);
+      this.changeWeather(others[Math.floor(Math.random() * others.length)]!);
+      a.weatherIn = this.weatherEvery * (0.8 + Math.random() * 0.4);
+    }
     a.env.update(dt, this.time, hour, this.player.position);
     a.world.update(dt, {
       time: this.time, hour, camera: this.pipeline.camera, playerPosition: this.player.position,
@@ -370,6 +397,7 @@ class Game {
   }
 
   private examine(p: PointOfInterest): void {
+    if (this.ui.panelName === 'photo') this.leavePhoto();
     this.audio.ui(this.active.id ? 'discover' : 'click');
     if (p.onInteract) { this.releaseForPanel(); p.onInteract(); return; }
     const a = this.active;
@@ -378,7 +406,7 @@ class Game {
     this.ui.poiCard(p);
   }
 
-  private async applyPreset(): Promise<void> {
+  private async applyPreset(showSettings = true): Promise<void> {
     const old = this.active;
     const { x, z } = this.player.position;
     const yaw = this.player.yaw;
@@ -391,7 +419,18 @@ class Game {
     this.active = next;
     this.enter(next);
     this.player.teleport(x, z, yaw, next.world);
-    this.ui.settings(next.id ? next.world : null, next.env.weather, next.hour);
+    if (showSettings) this.ui.settings(next.id ? next.world : null, next.env.weather, next.hour);
+  }
+
+  /** New players start on High; if the lab runs slowly, drop to Medium and say so. */
+  private autoPreset(): void {
+    setTimeout(() => {
+      if (!this.firstRun || this.warp || this.ui.panelName || save.settings.preset !== 'high' || this.fps >= 40) return;
+      save.settings.preset = 'medium';
+      persist();
+      void this.applyPreset(false);
+      this.ui.toast('Graphics set to Medium for smoother play. Change it in Settings (O).', 7000);
+    }, 6000);
   }
 
   private frame(): void {
@@ -467,6 +506,7 @@ class Game {
         spawn: w.spawn, bounds: w.bounds, portal: w.portal, weather: w.weather,
         pois: w.pois.map((p) => ({ id: p.id, title: p.title, position: p.position, radius: p.radius ?? 3.2, status: p.status, sources: p.sources.length })),
         collectibles: w.collectibles.map((c) => ({ id: c.id, position: c.position })),
+        routes: w.routes,
       };
     },
     /** True when the point is walkable: collision resolution leaves it where it is. */
@@ -474,6 +514,8 @@ class Game {
     teleport: (x: number, z: number, yaw = 0, pitch = 0) => { this.player.teleport(x, z, yaw, this.active.world); this.player.pitch = pitch; },
     setHour: (h: number) => { this.active.hour = h; },
     setWeather: (w: World['weather'][number]) => this.setWeather(w),
+    /** Test hook: shorten the natural weather cycle. */
+    setWeatherInterval: (s: number) => { this.weatherEvery = s; this.active.weatherIn = s; },
     travel: (id: string | null) => this.travel(id),
     audio: () => this.audio.debug(),
     /** Frame times (ms) since the last reset. */

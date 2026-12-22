@@ -7,7 +7,7 @@ import type { Collider } from '../../core/types';
 const night = (daylight: number) => Math.max(0, 1 - daylight * 1.4);
 
 /** Emissive material that comes on at dusk (and, a little, in fog or rain). */
-export function nightGlow(b: WorldBuilder, color: number, strength = 3, day = 0.05): THREE.MeshStandardMaterial {
+export function nightGlow(b: WorldBuilder, color: number, strength = 1.8, day = 0.05): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ color: 0x2a2418, roughness: 0.3, emissive: color, emissiveIntensity: day });
   b.onUpdate((_, c) => {
     const gloom = c.weather === 'fog' || c.weather === 'rain' || c.weather === 'snow' ? 0.3 : 0;

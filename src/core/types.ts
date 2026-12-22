@@ -87,6 +87,7 @@ export interface World {
   startHour: number;
   grade: Grade;
   minimap: MinimapShape[];
+  routes: [number, number][][];
   update(dt: number, ctx: FrameContext): void;
   dispose(): void;
 }

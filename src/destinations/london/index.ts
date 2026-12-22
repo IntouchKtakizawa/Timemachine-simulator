@@ -244,7 +244,7 @@ export function build(ctx: BuildContext): World {
     return { object: body, half: [1.15, 2.9], wheels, animate: h.step };
   };
   // Keep left, as in Britain: eastbound on the north side of each street.
-  traffic(b, [[-70, -30.5], [70, -30.5], [70, -26], [-70, -26]], true, 2.2, [carriageRig('omnibus', coats[0]!), carriageRig('hansom', coats[1]!), carriageRig('dray', coats[2]!), carriageRig('hansom', coats[2]!), carriageRig('dray', coats[0]!), carriageRig('omnibus', coats[1]!)]);
+  traffic(b, [[-70, -29.6], [70, -29.6], [70, -25.6], [-70, -25.6]], true, 2.2, [carriageRig('omnibus', coats[0]!), carriageRig('hansom', coats[1]!), carriageRig('dray', coats[2]!), carriageRig('hansom', coats[2]!), carriageRig('dray', coats[0]!), carriageRig('omnibus', coats[1]!)]);
   traffic(b, [[-70, 12], [70, 12], [70, 16], [-70, 16]], true, 1.8, [carriageRig('dray', coats[1]!), carriageRig('hansom', coats[0]!), carriageRig('omnibus', coats[2]!), carriageRig('dray', coats[2]!)]);
   b.audio.push({ kind: 'traffic', position: [0, 1, -28], volume: 0.45, radius: 30 }, { kind: 'traffic', position: [0, 1, 14], volume: 0.4, radius: 24 });
 

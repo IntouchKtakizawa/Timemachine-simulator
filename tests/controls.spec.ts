@@ -109,6 +109,35 @@ test('minimap is drawn and follows the player', async ({ page }) => {
 test('return button and R key work', async ({ page }) => {
   await enter(page);
   await travel(page, 'egypt');
+  const home = () => expect.poll(async () => { const s = await state(page); return !s.warping && s.dest === null; }, { timeout: 90_000 }).toBe(true);
   await page.click('#btn-return');
-  await expect.poll(async () => { const s = await state(page); return !s.warping && s.dest === null; }, { timeout: 90_000 }).toBe(true);
+  await home();
+  await travel(page, 'egypt');
+  await page.keyboard.press('KeyR');
+  await home();
+});
+
+test('leaving photo mode through another panel restores everything', async ({ page }) => {
+  await enter(page);
+  await travel(page, 'egypt');
+  for (const key of ['KeyJ', 'KeyO']) {
+    await page.keyboard.press('KeyP');
+    await page.locator('#photo-fov').fill('30');
+    await page.locator('#view').focus();
+    await page.keyboard.press(key);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#map'), key).toBeVisible();
+    await expect.poll(async () => (await state(page)).fov, { message: key }).toBe(72);
+  }
+});
+
+test('weather changes by itself and a manual choice holds', async ({ page }) => {
+  await enter(page);
+  await travel(page, 'egypt');
+  const first = (await state(page)).weather;
+  await page.evaluate(() => window.__tm!.setWeatherInterval(1));
+  await expect.poll(async () => (await state(page)).weather, { timeout: 10_000 }).not.toBe(first);
+  await page.evaluate(() => window.__tm!.setWeather('fog'));
+  await page.waitForTimeout(2500);
+  expect((await state(page)).weather).toBe('fog');
 });

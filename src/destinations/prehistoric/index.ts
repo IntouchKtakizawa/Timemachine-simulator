@@ -225,7 +225,7 @@ const FLORA: Source = { title: 'Johnson (2002), “Megaflora of the Hell Creek a
     body: 'A line of three-toed prints heads for the water. Real trackways record how an animal moved: stride length gives an estimate of speed, and several trails can show animals travelling together.',
     note: 'This particular trackway is invented for the scene.', sources: [] });
   b.poi({ id: 'forest', title: 'A forest with flowers', position: [-15, 1.3, 25], status: 'evidence', radius: 4,
-    body: 'Thousands of fossil leaves show that flowering plants made up most of the plant species here, growing alongside conifers such as dawn redwood relatives, ferns, cycad-like plants and palms.',
+    body: 'Fossil leaves show that flowering plants made up most of the plant species here, growing alongside conifers such as dawn redwood relatives, ferns, cycad-like plants and palms.',
     note: 'The species mix, density and layout of this grove are compressed and simplified.', sources: [FLORA] });
   b.poi({ id: 'river', title: 'A river on a lowland plain', position: [river(-4) - HALF_RIVER - 1.5, 1.3, -4], status: 'evidence', radius: 4,
     body: 'Hell Creek sediments were laid down by meandering rivers, swamps and floodplains west of a shallow inland sea that once split North America in two.',
@@ -237,7 +237,7 @@ const FLORA: Source = { title: 'Johnson (2002), “Megaflora of the Hell Creek a
   b.collectible({ id: 'no-meadows', title: 'No meadows', position: [3, 1, 20], status: 'evidence', fact: 'Early grasses existed by the Late Cretaceous, but there were no grasslands. Ferns and low flowering plants covered open ground.' });
   b.collectible({ id: 'birds', title: 'Birds were already here', position: [-22, 1, 30], status: 'evidence', fact: 'Birds are living dinosaurs. Several kinds flew over this floodplain, though most did not survive the extinction.' });
   b.collectible({ id: 'time', title: 'Closer to you than to Stegosaurus', position: [-12, 1, -10], status: 'evidence', fact: 'Stegosaurus lived about 150 million years ago. Less time separates you from Tyrannosaurus than separates Tyrannosaurus from Stegosaurus.' });
-  b.collectible({ id: 'mammals', title: 'Small and furry', position: [-44, 1, 10], status: 'evidence', fact: 'Mammals lived here too, mostly small. Their tiny teeth are among the fossils sieved from Hell Creek sediments.' });
+  b.collectible({ id: 'mammals', title: 'Small and furry', position: [-44, 1, 10], status: 'evidence', fact: 'Mammals lived here too, mostly small. They included relatives of today’s marsupials.' });
   b.collectible({ id: 'pterosaurs', title: 'Not a dinosaur', position: [12, 1, -1], status: 'evidence', fact: 'Pterosaurs were close relatives of dinosaurs, not dinosaurs themselves. Their wing was stretched mainly from one enormously long finger.' });
   b.collectible({ id: 'armour', title: 'Living armour', position: [-34, 1, 32], status: 'evidence', fact: 'Ankylosaurus carried bony plates set in its skin and a club of fused bone at the end of its tail.' });
 

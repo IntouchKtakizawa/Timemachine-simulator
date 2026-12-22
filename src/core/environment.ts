@@ -35,6 +35,7 @@ void main(){
 }`;
 
 const ca = new THREE.Color(), cb = new THREE.Color();
+const lightRight = new THREE.Vector3(), lightUp = new THREE.Vector3();
 const mixHex = (out: THREE.Color, a: number, b: number, t: number) => out.copy(ca.setHex(a)).lerp(cb.setHex(b), t);
 
 interface WeatherLook { cloud: number; fog: number; light: number; tint: number; precip?: { color: number; size: number; vel: [number, number, number]; count: number; opacity: number; drift: number } }
@@ -61,6 +62,8 @@ export class Environment {
   private skyMat: THREE.ShaderMaterial;
   private fog = new THREE.FogExp2(0x99aabb, 0.004);
   private precip: ReturnType<typeof makeParticles> | null = null;
+  private precipTarget = 0;
+  private fading: ReturnType<typeof makeParticles>[] = [];
   private look = { cloud: 0.22, fog: 1, light: 1, tint: new THREE.Color(0xffffff) };
   private pmrem: THREE.PMREMGenerator;
   private envTarget: THREE.WebGLRenderTarget | null = null;
@@ -96,10 +99,12 @@ export class Environment {
 
   setWeather(w: WeatherKind): void {
     this.weather = w;
-    this.disposePrecip();
+    if (this.precip) this.fading.push(this.precip);
+    this.precip = null;
     const p = WEATHER[w].precip;
     if (p) {
-      this.precip = makeParticles({ count: Math.round(p.count * this.quality.density), area: [50, 24, 50], velocity: p.vel, size: p.size, color: p.color, opacity: p.opacity, drift: p.drift, streak: w === 'rain' || w === 'storm' });
+      this.precip = makeParticles({ count: Math.round(p.count * this.quality.density), area: [50, 24, 50], velocity: p.vel, size: p.size, color: p.color, opacity: 0, drift: p.drift, streak: w === 'rain' || w === 'storm' });
+      this.precipTarget = p.opacity;
       this.world.scene.add(this.precip.points);
     }
     this.envAge = Infinity;
@@ -147,8 +152,7 @@ export class Environment {
 
     mixHex(this.sun.color, a.sun, b.sun, t);
     this.sun.intensity = (a.sunIntensity + (b.sunIntensity - a.sunIntensity) * t) * this.look.light * twilight + flash * 3;
-    this.sun.position.copy(player).addScaledVector(this.sunDirection, 150);
-    this.sun.target.position.copy(player);
+    this.followShadow(player);
     this.hemi.intensity = (a.hemi + (b.hemi - a.hemi) * t) * (0.6 + this.look.light * 0.4) + flash * 2;
     this.hemi.color.copy(u.zenith!.value).lerp(u.horizon!.value, 0.6);
     this.hemi.groundColor.copy(u.ground!.value);
@@ -156,10 +160,19 @@ export class Environment {
     this.fog.density = (a.fogDensity + (b.fogDensity - a.fogDensity) * t) * this.look.fog;
     this.renderer.toneMappingExposure = (a.exposure ?? 1) + ((b.exposure ?? 1) - (a.exposure ?? 1)) * t;
 
-    if (this.precip) {
-      this.precip.uniforms.uTime.value = time;
-      this.precip.uniforms.uOrigin.value.set(player.x, player.y + 8, player.z);
+    for (const fx of [this.precip, ...this.fading]) {
+      if (!fx) continue;
+      const u = fx.uniforms;
+      u.uTime.value = time;
+      u.uOrigin.value.set(player.x, player.y + 8, player.z);
+      const goal = fx === this.precip ? this.precipTarget : 0;
+      u.uOpacity.value += Math.sign(goal - u.uOpacity.value) * Math.min(Math.abs(goal - u.uOpacity.value), dt * 0.25);
     }
+    this.fading = this.fading.filter((fx) => {
+      if (fx.uniforms.uOpacity.value > 0.001) return true;
+      this.drop(fx);
+      return false;
+    });
 
     // Refresh the reflection environment occasionally as the sky changes.
     this.envAge += dt;
@@ -173,16 +186,28 @@ export class Environment {
     }
   }
 
-  private disposePrecip(): void {
-    if (!this.precip) return;
-    this.world.scene.remove(this.precip.points);
-    this.precip.points.geometry.dispose();
-    (this.precip.points.material as THREE.Material).dispose();
-    this.precip = null;
+  private drop(fx: ReturnType<typeof makeParticles>): void {
+    this.world.scene.remove(fx.points);
+    fx.points.geometry.dispose();
+    (fx.points.material as THREE.Material).dispose();
+  }
+
+  /** Snap the shadow camera to whole texels so edges do not crawl as the player walks. */
+  private followShadow(player: THREE.Vector3): void {
+    const texel = 110 / this.quality.shadowMapSize;
+    const right = lightRight.set(0, 1, 0).cross(this.sunDirection).normalize();
+    const up = lightUp.copy(this.sunDirection).cross(right);
+    const x = player.dot(right), y = player.dot(up);
+    const target = this.sun.target.position.copy(player)
+      .addScaledVector(right, Math.round(x / texel) * texel - x)
+      .addScaledVector(up, Math.round(y / texel) * texel - y);
+    this.sun.position.copy(target).addScaledVector(this.sunDirection, 150);
   }
 
   dispose(): void {
-    this.disposePrecip();
+    for (const fx of [this.precip, ...this.fading]) if (fx) this.drop(fx);
+    this.precip = null;
+    this.fading = [];
     this.world.scene.remove(this.sky, this.hemi, this.sun, this.sun.target);
     this.sky.geometry.dispose();
     this.skyMat.dispose();

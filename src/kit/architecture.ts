@@ -91,7 +91,7 @@ export interface BuildingOptions {
 const glass = new WeakMap<WorldBuilder, Map<string, THREE.MeshStandardMaterial>>();
 
 /** Window glass that stays dark by day and lights up at night. About a third of panes stay dark. */
-export function windowMaterial(b: WorldBuilder, color = 0xffc878, strength = 2.2): THREE.MeshStandardMaterial {
+export function windowMaterial(b: WorldBuilder, color = 0xffc878, strength = 1.3): THREE.MeshStandardMaterial {
   let byColor = glass.get(b);
   if (!byColor) glass.set(b, (byColor = new Map()));
   const key = `${color}:${strength}`;

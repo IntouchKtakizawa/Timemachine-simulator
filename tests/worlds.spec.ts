@@ -22,6 +22,19 @@ for (const id of ERAS) {
     }
     expect(await page.evaluate(([x, z]) => window.__tm!.free(x!, z!), [w.spawn.x, w.spawn.z]), 'spawn is clear').toBe(true);
     expect(await unreachable(page)).toEqual([]);
+    const blocked = await page.evaluate(() => {
+      const tm = window.__tm!;
+      return tm.world().routes.flatMap((path, n) => path.flatMap(([ax, az], i) => {
+        const [bx, bz] = path[(i + 1) % path.length]!;
+        const steps = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.3);
+        for (let k = 0; k <= steps; k++) {
+          const x = ax + ((bx - ax) * k) / Math.max(1, steps), z = az + ((bz - az) * k) / Math.max(1, steps);
+          if (!tm.free(x, z)) return [`route ${n} leg ${i} at ${x.toFixed(1)},${z.toFixed(1)}`];
+        }
+        return [];
+      }));
+    });
+    expect.soft(blocked, 'NPC routes are clear').toEqual([]);
     for (const weather of w.weather) {
       await page.evaluate((k) => window.__tm!.setWeather(k), weather);
       await page.waitForTimeout(250);
@@ -41,15 +54,17 @@ for (const id of ERAS) {
   });
 }
 
-test('memory does not grow across repeated trips', async ({ page }) => {
+test('memory does not grow across repeated trips to every era', async ({ page }) => {
+  test.setTimeout(900_000);
   await enter(page);
-  const sample: { geometries: number; textures: number }[] = [];
-  for (let i = 0; i < 3; i++) {
-    await travel(page, 'egypt');
+  const rounds: { geometries: number; textures: number }[] = [];
+  for (let round = 0; round < 3; round++) {
+    for (const id of ERAS) await travel(page, id);
     await travel(page, null);
-    await page.waitForTimeout(500);
-    sample.push(await page.evaluate(() => window.__tm!.info()));
+    await page.waitForTimeout(1500);
+    rounds.push(await page.evaluate(() => window.__tm!.info()));
   }
-  expect(sample[2]!.geometries).toBeLessThanOrEqual(sample[1]!.geometries + 3);
-  expect(sample[2]!.textures).toBeLessThanOrEqual(sample[1]!.textures + 3);
+  console.log('lab memory per round', JSON.stringify(rounds.map((r) => [r.geometries, r.textures])));
+  expect(rounds[2]!.geometries).toBeLessThanOrEqual(rounds[1]!.geometries + 3);
+  expect(rounds[2]!.textures).toBeLessThanOrEqual(rounds[1]!.textures + 3);
 });

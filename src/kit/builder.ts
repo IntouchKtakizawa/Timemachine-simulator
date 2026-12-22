@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { AudioZone, BuildContext, Collectible, Collider, FrameContext, Grade, MinimapShape, PointOfInterest, SkyKey, Surface, WeatherKind, World } from '../core/types';
 import { rng } from './math';
+import { clearRoutes } from './routes';
 
 export interface Place { x?: number; y?: number; z?: number; rx?: number; ry?: number; rz?: number; s?: number | [number, number, number] }
 
@@ -23,6 +24,8 @@ export class WorldBuilder {
   readonly collectibles: Collectible[] = [];
   readonly audio: AudioZone[] = [];
   readonly minimap: MinimapShape[] = [];
+  /** Walking loops of NPCs, so tests can check they do not cross solid things. */
+  readonly routes: [number, number][][] = [];
   readonly updaters: Updater[] = [];
   readonly random: () => number;
   spawn = { x: 0, z: 20, yaw: 0 };
@@ -130,6 +133,7 @@ export class WorldBuilder {
   }
 
   finish(): World {
+    clearRoutes(this.routes, this.colliders); // every collider is in place by now
     for (const { material, cast, receive, geos } of this.statics.values()) {
       const merged = mergeGeometries(geos, false);
       geos.forEach((g) => g.dispose());
@@ -157,6 +161,7 @@ export class WorldBuilder {
       startHour: this.startHour,
       grade: this.grade,
       minimap: this.minimap,
+      routes: this.routes,
       update: (dt, c) => { for (const u of updaters) u(dt, c); },
       dispose: () => {
         disposers.forEach((d) => d());
@@ -166,8 +171,9 @@ export class WorldBuilder {
           m.geometry?.dispose();
           const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : [];
           mats.forEach((mat) => {
-            const s = mat as THREE.MeshStandardMaterial;
-            for (const t of [s.map, s.normalMap, s.roughnessMap, s.emissiveMap]) if (t?.userData.owned) t.dispose();
+            const uniforms = (mat as THREE.ShaderMaterial).uniforms;
+            const values = [...Object.values(mat), ...(uniforms ? Object.values(uniforms).map((u) => u.value) : [])];
+            for (const v of values) if ((v as THREE.Texture | null)?.isTexture && (v as THREE.Texture).userData.owned) (v as THREE.Texture).dispose();
             mat.dispose();
           });
           if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose();

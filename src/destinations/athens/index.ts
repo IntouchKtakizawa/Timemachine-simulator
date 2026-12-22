@@ -578,7 +578,7 @@ export function build(ctx: BuildContext): World {
 
   // ── Sites and knowledge ───────────────────────────────────
   b.poi({ id: 'acropolis', title: 'The burned Acropolis', position: [wayX(22), 1.3, 22], status: 'evidence', radius: 5,
-    body: 'In 480 BCE a Persian army took the citadel and burned its temples. Thirty years later there is still no great temple on top. Look at the north wall: column drums from the unfinished temple of Athena, and blocks from the older one, are built into it where the whole city can see them.',
+    body: 'In 480 BCE a Persian army took the citadel and burned its temples. Thirty years later there is still no great temple on top. Look at the north wall: column drums from the unfinished temple of Athena, and blocks from the older one, are built into it, in view of the city below.',
     note: 'The drums and frieze blocks are still in the wall today. Work on the Parthenon begins in 447, three years from now. The shape of the rock, the ruins on top and the gate are reconstructed and compressed.', sources: [HERODOTUS, UNESCO] });
   b.poi({ id: 'promachos', title: 'Athena Promachos', position: [14, 1.3, 31], status: 'reconstruction', radius: 4,
     body: 'Above the wall stands a huge bronze Athena by the sculptor Pheidias, paid for from the spoils of war against Persia. Pausanias says sailors rounding Cape Sounion could see the sun on her spear point and helmet crest.',
@@ -605,7 +605,7 @@ export function build(ctx: BuildContext): World {
     body: 'Clay pipes brought fresh water into the square. Filling a jar was one of the chores that took women, many of them enslaved, out into public space.',
     note: 'Fountain houses in the Agora are attested by foundations; the building’s upper parts and lion spouts are reconstructed.', sources: [AGORA] });
 
-  b.collectible({ id: 'horos', title: 'I am the boundary', position: [-15.8, 1, -8], status: 'evidence', fact: 'Marker stones set around the square read “I am the boundary of the Agora”. Some are still where they were placed about 500 BCE.' });
+  b.collectible({ id: 'horos', title: 'I am the boundary', position: [-15.8, 1, -8], status: 'evidence', fact: 'Marker stones set around the square read “I am the boundary of the Agora”. Some have been found still standing where they were set about 500 BCE.' });
   b.collectible({ id: 'planes', title: 'Cimon’s trees', position: [wayX(18) - 6.5, 1, 19], status: 'evidence', fact: 'Plutarch says the statesman Cimon had plane trees planted in the Agora, giving shade to a square that had been bare.' });
   b.collectible({ id: 'ostracism', title: 'Voting on a pot', position: [-9, 1, -34], status: 'evidence', fact: 'In an ostracism, citizens scratched a name on a broken piece of pottery. The man named most often had to leave for ten years. Thousands of these sherds have been found.' });
   b.collectible({ id: 'owl', title: 'Owls of Athens', position: [15, 1, -11], status: 'evidence', fact: 'Athenian silver coins carried Athena’s head on one side and her owl on the other. The silver came from the mines at Laurion.' });

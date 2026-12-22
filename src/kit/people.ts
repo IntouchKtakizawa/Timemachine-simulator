@@ -29,6 +29,7 @@ interface State { p: Person; x: number; z: number; yaw: number; seg: number; pha
 export function people(b: WorldBuilder, list: Person[]): void {
   const n = list.length;
   if (!n) return;
+  for (const p of list) if (p.path.length > 1 && (p.activity ?? 'walk') === 'walk') b.routes.push(p.path);
   const mat = flat(0xffffff, { roughness: 0.9, vertexColors: true });
   const make = (geo: THREE.BufferGeometry, count: number) => {
     const m = new THREE.InstancedMesh(geo, mat, count);
