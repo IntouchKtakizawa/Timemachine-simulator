@@ -1,5 +1,6 @@
 /** Articulated, instanced NPCs: all figures share six draw calls and walk, work, idle and look at you. */
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { WorldBuilder } from './builder';
 import { flat } from './materials';
 
@@ -28,7 +29,7 @@ interface State { p: Person; x: number; z: number; yaw: number; seg: number; pha
 export function people(b: WorldBuilder, list: Person[]): void {
   const n = list.length;
   if (!n) return;
-  const mat = flat(0xffffff, { roughness: 0.9 });
+  const mat = flat(0xffffff, { roughness: 0.9, vertexColors: true });
   const make = (geo: THREE.BufferGeometry, count: number) => {
     const m = new THREE.InstancedMesh(geo, mat, count);
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -37,14 +38,32 @@ export function people(b: WorldBuilder, list: Person[]): void {
     b.scene.add(m);
     return m;
   };
-  const torso = make(new THREE.CapsuleGeometry(0.19, 0.42, 4, 10), n);
-  const head = make(new THREE.SphereGeometry(0.14, 14, 12), n);
-  const limb = (len: number, r: number) => { const g = new THREE.CapsuleGeometry(r, len - r * 2, 3, 7); g.translate(0, -len / 2, 0); return g; };
-  const arms = make(limb(0.66, 0.058), n * 2);
-  const legs = make(limb(0.84, 0.085), n * 2);
+  const torso = make(body([
+    [new THREE.CapsuleGeometry(0.18, 0.34, 4, 12).scale(1.08, 1, 0.78), 1],
+    [new THREE.CapsuleGeometry(0.085, 0.36, 3, 8).rotateZ(Math.PI / 2).translate(0, 0.22, 0), 1], // shoulders
+  ]), n);
+  // Head geometry carries eyes, nose and neck; vertex colour keeps the eyes dark under any skin tone.
+  const head = make(body([
+    [new THREE.SphereGeometry(0.128, 16, 14).scale(0.92, 1.08, 0.98), 1],
+    [new THREE.CylinderGeometry(0.052, 0.062, 0.14, 10).translate(0, -0.15, -0.005), 0.85],
+    [new THREE.ConeGeometry(0.022, 0.055, 6).rotateX(Math.PI / 2).translate(0, -0.012, 0.13), 0.9],
+    [new THREE.SphereGeometry(0.016, 6, 5).translate(-0.043, 0.022, 0.113), 0.06],
+    [new THREE.SphereGeometry(0.016, 6, 5).translate(0.043, 0.022, 0.113), 0.06],
+    [new THREE.BoxGeometry(0.052, 0.01, 0.012).translate(0, -0.058, 0.114), 0.45],
+  ]), n);
+  const limb = (len: number, r0: number, r1: number) => new THREE.CylinderGeometry(r0, r1, len, 9).translate(0, -len / 2, 0);
+  const arms = make(body([
+    [limb(0.6, 0.058, 0.036), 1],
+    [new THREE.SphereGeometry(0.06, 8, 6), 1],
+    [new THREE.SphereGeometry(0.045, 8, 6).scale(0.8, 1.35, 0.55).translate(0, -0.65, 0), 1],
+  ]), n * 2);
+  const legs = make(body([
+    [limb(0.8, 0.092, 0.05), 1],
+    [new THREE.BoxGeometry(0.11, 0.07, 0.24).translate(0, -0.825, 0.055), 0.45],
+  ]), n * 2);
   const skirtGeo = new THREE.CylinderGeometry(0.19, 0.32, 1, 12, 1, true);
   skirtGeo.translate(0, -0.5, 0);
-  const skirts = make(skirtGeo, n);
+  const skirts = make(body([[skirtGeo, 1]]), n);
   (skirts.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
 
   const hats: Record<Exclude<Headwear, 'none'>, THREE.BufferGeometry> = {
@@ -60,11 +79,11 @@ export function people(b: WorldBuilder, list: Person[]): void {
     const kind = p.head ?? 'hair';
     if (kind === 'none') return;
     let e = hatMeshes.get(kind);
-    if (!e) hatMeshes.set(kind, (e = { mesh: make(hats[kind], list.filter((q) => (q.head ?? 'hair') === kind).length), owners: [] }));
+    if (!e) hatMeshes.set(kind, (e = { mesh: make(body([[hats[kind], 1]]), list.filter((q) => (q.head ?? 'hair') === kind).length), owners: [] }));
     e.mesh.setColorAt(e.owners.length, new THREE.Color(p.headColor ?? 0x241a14));
     e.owners.push(i);
   });
-  for (const [kind, g] of Object.entries(hats)) if (!hatMeshes.has(kind)) g.dispose();
+  for (const g of Object.values(hats)) g.dispose(); // body() works on copies
 
   const col = new THREE.Color();
   const state: State[] = list.map((p, i) => {
@@ -144,6 +163,19 @@ export function people(b: WorldBuilder, list: Person[]): void {
     }
     for (const mesh of [torso, head, arms, legs, skirts]) mesh.instanceMatrix.needsUpdate = true;
   });
+}
+
+/** Merge parts into one geometry, baking a brightness per part into vertex colours. */
+function body(list: [THREE.BufferGeometry, number][]): THREE.BufferGeometry {
+  const geos = list.map(([g, shade]) => {
+    const c = g.index ? g.toNonIndexed() : g.clone();
+    c.deleteAttribute('uv');
+    c.setAttribute('color', new THREE.BufferAttribute(new Float32Array(c.attributes.position!.count * 3).fill(shade), 3));
+    return c;
+  });
+  const out = mergeGeometries(geos)!;
+  geos.forEach((g) => g.dispose());
+  return out;
 }
 
 function turn(s: State, target: number, k: number): void {

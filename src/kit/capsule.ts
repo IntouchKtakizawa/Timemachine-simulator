@@ -39,10 +39,20 @@ export function capsule(): Capsule {
     group.add(pivot);
     return pivot;
   });
-  const orbMat = new THREE.MeshBasicMaterial({ color: 0x9ff4ff, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false });
-  const orb = mesh(new THREE.IcosahedronGeometry(0.55, 3), orbMat, 2.35);
-  const beamMat = new THREE.MeshBasicMaterial({ color: 0x3fc8ff, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-  mesh(new THREE.CylinderGeometry(1.1, 2, 6, 32, 1, true), beamMat, 3.2).castShadow = false;
+  const halo = (color: number, strength: number, fade: number) => new THREE.ShaderMaterial({
+    uniforms: { uColor: { value: new THREE.Color(color) }, uStrength: { value: strength }, uFade: { value: fade } },
+    vertexShader: `varying vec3 vN, vV; varying float vH;
+      void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = -mv.xyz; vH = uv.y; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform vec3 uColor; uniform float uStrength, uFade; varying vec3 vN, vV; varying float vH;
+      void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float a = pow(f, 2.2) * mix(1.0, pow(1.0 - vH, 1.6) * smoothstep(0.0, 0.08, vH), uFade);
+        gl_FragColor = vec4(uColor, a * uStrength); }`,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+  });
+  const orbMat = halo(0x9ff4ff, 0.7, 0);
+  const orb = mesh(new THREE.SphereGeometry(0.75, 32, 24), orbMat, 2.35);
+  orb.castShadow = false;
+  const beamMat = halo(0x3fc8ff, 0.22, 1);
+  mesh(new THREE.CylinderGeometry(1.1, 2, 6, 48, 1, true), beamMat, 3.2).castShadow = false;
   const sparks = makeParticles({ count: 220, area: [3.6, 4.6, 3.6], position: [0, 2.4, 0], velocity: [0, 0.5, 0], color: 0x8fefff, size: 0.05, additive: true, opacity: 0.7, drift: 0.2 });
   group.add(sparks.points);
   const light = new THREE.PointLight(0x55d8ff, 10, 18, 1.5);
@@ -61,8 +71,8 @@ export function capsule(): Capsule {
       rings[2]!.rotation.y -= dt * speed * 1.8;
       rings[2]!.rotation.z += dt * speed * 0.6;
       orb.scale.setScalar(1 + Math.sin(time * 3) * 0.06 + charge * 1.6);
-      orbMat.opacity = 0.35 + charge * 0.5;
-      beamMat.opacity = 0.07 + charge * 0.3;
+      orbMat.uniforms['uStrength']!.value = 0.7 + charge * 1.2;
+      beamMat.uniforms['uStrength']!.value = 0.22 + charge * 0.8;
       core.emissiveIntensity = 2 + charge * 5;
       light.intensity = 10 + charge * 90;
       group.getWorldPosition(world);

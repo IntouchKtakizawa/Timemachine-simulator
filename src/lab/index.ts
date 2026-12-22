@@ -23,6 +23,7 @@ function hologramPanel(title: string, lines: string[]): THREE.CanvasTexture {
   lines.forEach((l, i) => g.fillText(l, 28, 112 + i * 36));
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
+  t.userData.owned = true;
   return t;
 }
 

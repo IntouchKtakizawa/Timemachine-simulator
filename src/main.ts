@@ -10,6 +10,7 @@ import type { PointOfInterest, World } from './core/types';
 import { DESTINATIONS } from './destinations/registry';
 import { capsule, type Capsule } from './kit/capsule';
 import { buildLab } from './lab';
+import { TEXTURE_KINDS, textureSet } from './kit/textures';
 import { Ui } from './ui/ui';
 import { ARRIVE, LAUNCH, TUNNEL, Tunnel, launchCamera } from './warp/cinematic';
 
@@ -28,6 +29,7 @@ interface Warp {
   from: { pos: THREE.Vector3; quat: THREE.Quaternion; fov: number };
   next: Active | null;
   loading: boolean;
+  primed: boolean;
   phase: 'launch' | 'tunnel' | 'arrive';
 }
 
@@ -50,6 +52,7 @@ class Game {
   private photo = { fov: 60, roll: 0, hour: 12, filter: 0 };
   private wantCapture = false;
   private fps = 60;
+  private frames: number[] = [];
 
   constructor() {
     this.ui = new Ui(DESTINATIONS, {
@@ -148,6 +151,20 @@ class Game {
     this.started = true;
     this.player.enabled = true;
     canvas.focus();
+    this.prepareTextures();
+  }
+
+  /** Generate texture sets during idle lab time so travel does not stall on them. */
+  private prepareTextures(): void {
+    const queue = [...TEXTURE_KINDS];
+    const size = this.quality.textureSize;
+    const next = () => {
+      const kind = queue.shift();
+      if (!kind || this.warp) return;
+      textureSet(kind, size);
+      setTimeout(next, 120);
+    };
+    setTimeout(next, 800);
   }
 
   private key(e: KeyboardEvent): void {
@@ -209,7 +226,7 @@ class Game {
     this.pipeline.setEffect('filterMode', 0);
     if (target) this.lastDestination = target;
     const cam = this.pipeline.camera;
-    this.warp = { target, t: 0, phase: 'launch', next: null, loading: false, from: { pos: cam.position.clone(), quat: cam.quaternion.clone(), fov: cam.fov } };
+    this.warp = { target, t: 0, phase: 'launch', next: null, loading: false, primed: false, from: { pos: cam.position.clone(), quat: cam.quaternion.clone(), fov: cam.fov } };
     this.audio.warp(LAUNCH, TUNNEL);
     const meta = DESTINATIONS.find((d) => d.meta.id === target)?.meta;
     this.ui.warpCaption(meta ? `DESTINATION LOCKED · ${meta.yearLabel.toUpperCase()}` : 'RETURNING TO THE LABORATORY');
@@ -223,6 +240,9 @@ class Game {
     try {
       const build = w.target ? await DESTINATIONS.find((d) => d.meta.id === w.target)!.load() : null;
       next = this.makeActive(w.target, build ? build(this.buildContext()) : buildLab(this.buildContext(), this.labActions()));
+      // Environment map first: it changes which shader programs the materials need.
+      const s = next.world.spawn;
+      next.env.update(0.016, this.time, next.hour, new THREE.Vector3(s.x, next.world.groundHeight(s.x, s.z), s.z));
       await this.renderer.compileAsync(next.world.scene, this.pipeline.camera);
     } catch (err) {
       console.error(err);
@@ -259,6 +279,14 @@ class Game {
       return a.world.scene;
     }
     if (w.phase === 'tunnel') {
+      if (w.next && !w.primed) {
+        // One covered frame through the real pipeline uploads textures and builds post-pass programs.
+        w.primed = true;
+        const s = w.next.world.spawn;
+        cam.position.set(s.x, w.next.world.groundHeight(s.x, s.z) + 1.68, s.z);
+        cam.rotation.set(0, s.yaw, 0, 'YXZ');
+        this.pipeline.render(w.next.world.scene);
+      }
       this.tunnel.frame(cam, w.t, calm);
       this.pipeline.setGrade({ tint: [1, 1, 1], saturation: 1.1, contrast: 1.05, vignette: 0.3, bloom: 0.45 });
       this.pipeline.setEffect('warp', calm ? 0 : 0.25);
@@ -369,6 +397,8 @@ class Game {
   private frame(): void {
     const now = performance.now();
     const raw = (now - this.last) / 1000;
+    this.frames.push(raw * 1000);
+    if (this.frames.length > 600) this.frames.shift();
     const dt = Math.min(0.1, raw);
     this.last = now;
     this.time += dt;
@@ -446,6 +476,9 @@ class Game {
     setWeather: (w: World['weather'][number]) => this.setWeather(w),
     travel: (id: string | null) => this.travel(id),
     audio: () => this.audio.debug(),
+    /** Frame times (ms) since the last reset. */
+    frames: (reset = false) => { const out = [...this.frames]; if (reset) this.frames.length = 0; return out; },
+    gpu: () => { const gl = this.renderer.getContext(); const x = gl.getExtension('WEBGL_debug_renderer_info'); return x ? String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) : 'unknown'; },
   };
 }
 

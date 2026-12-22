@@ -47,6 +47,7 @@ export function water(b: WorldBuilder, o: WaterOptions): THREE.Mesh {
   const map = waterNormals().clone();
   map.repeat.set(o.width / 12, o.depth / 12);
   map.needsUpdate = true;
+  map.userData.owned = true;
   const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.08, metalness: 0.35, normalMap: map, normalScale: new THREE.Vector2(0.45, 0.45) });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.rotation.x = -Math.PI / 2;

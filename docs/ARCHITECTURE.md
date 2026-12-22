@@ -30,6 +30,21 @@ Read `types.ts`, `kit/builder.ts` and `destinations/egypt/index.ts` (the referen
 - Provide at least 6 sites (`b.poi`), 5 knowledge shards (`b.collectible`), 5 audio zones, 15+ NPCs or animals with varied activities, vegetation, one animated feature and a distant skyline so the horizon is never empty.
 - POI `position` is the interaction point (y ≈ 1.3) on walkable ground.
 
+## Kit
+
+- `kit/architecture.ts`: `column` (doric, ionic, corinthian, plain, partial), `arcade` (round arches), `building` (windows that light at night, flat/gable/hip roofs), `windowMaterial`.
+- `kit/terrain.ts`, `kit/water.ts`, `kit/vegetation.ts` (`plant`), `kit/particles.ts` (`emitter`, `fire`), `kit/people.ts` (`people`), `kit/fauna.ts` (`flock`, `beast`), `kit/materials.ts` (`pbr`, `flat`, `glow`).
+
+## Budgets (measured in the reference destination at High)
+
+- At most 8 point lights per world, including fires; use emissive materials for the rest.
+- At most 600 draw calls and 1.2 million triangles from the spawn view.
+- Plain `buildings` merge; do not add one-off materials per object.
+
+## Screenshots
+
+`DEV=1 node scripts/shots.mjs <id> "x,z,yaw,pitch,hour[,weather]" ...` writes `shots/<id>-N.png` and prints draw calls and console errors. Each new run overwrites the same names.
+
 ## Honesty rules
 
 - `status`: `evidence` (attested by remains or contemporary records), `reconstruction` (inferred), `speculative` (imagined).
@@ -41,3 +56,5 @@ Read `types.ts`, `kit/builder.ts` and `destinations/egypt/index.ts` (the referen
 
 - Y up, metres, north is -z. `yaw: 0` faces north. Hours are 0–24.
 - Seeded randomness only (`b.rand`, `b.pick`, `b.random`), never `Math.random`.
+
+Night must stay readable: at t=0 use sunIntensity (moonlight) about 1, hemi about 0.9, exposure about 1.3.

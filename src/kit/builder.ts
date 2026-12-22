@@ -165,7 +165,11 @@ export class WorldBuilder {
           const m = o as THREE.Mesh;
           m.geometry?.dispose();
           const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : [];
-          mats.forEach((mat) => mat.dispose());
+          mats.forEach((mat) => {
+            const s = mat as THREE.MeshStandardMaterial;
+            for (const t of [s.map, s.normalMap, s.roughnessMap, s.emissiveMap]) if (t?.userData.owned) t.dispose();
+            mat.dispose();
+          });
           if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose();
         });
         scene.clear();

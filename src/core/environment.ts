@@ -99,7 +99,7 @@ export class Environment {
     this.disposePrecip();
     const p = WEATHER[w].precip;
     if (p) {
-      this.precip = makeParticles({ count: Math.round(p.count * this.quality.density), area: [50, 24, 50], velocity: p.vel, size: p.size, color: p.color, opacity: p.opacity, drift: p.drift });
+      this.precip = makeParticles({ count: Math.round(p.count * this.quality.density), area: [50, 24, 50], velocity: p.vel, size: p.size, color: p.color, opacity: p.opacity, drift: p.drift, streak: w === 'rain' || w === 'storm' });
       this.world.scene.add(this.precip.points);
     }
     this.envAge = Infinity;
@@ -121,15 +121,17 @@ export class Environment {
 
     const angle = ((hour - 6) / 24) * Math.PI * 2;
     const elevation = Math.sin(angle);
-    const moon = elevation < -0.05;
-    this.sunDirection.set(Math.cos(angle) * (moon ? -1 : 1), Math.max(0.08, Math.abs(elevation)), 0.35).normalize();
+    const moon = elevation < 0;
+    // Key light and disc fade to nothing while sun and moon trade places.
+    const twilight = smoothstep(0, 0.16, Math.abs(elevation));
+    this.sunDirection.set(Math.cos(angle) * (moon ? -1 : 1), Math.max(0.12, Math.abs(elevation)), 0.35).normalize();
     this.daylight = smoothstep(-0.15, 0.25, elevation);
 
     const u = this.skyMat.uniforms;
     mixHex(u.zenith!.value, a.zenith, b.zenith, t).multiply(this.look.tint);
     mixHex(u.horizon!.value, a.horizon, b.horizon, t).multiply(this.look.tint);
     mixHex(u.ground!.value, a.ground, b.ground, t);
-    mixHex(u.sunColor!.value, a.sun, b.sun, t);
+    mixHex(u.sunColor!.value, a.sun, b.sun, t).multiplyScalar(twilight);
     u.night!.value = 1 - this.daylight;
     u.cloud!.value = this.look.cloud;
     u.time!.value = time;
@@ -143,8 +145,8 @@ export class Environment {
     const flash = this.lightning > 0.5 || (this.lightning > 0.1 && this.lightning < 0.3) ? this.lightning : 0;
     u.flash!.value = flash * 0.6;
 
-    this.sun.color.copy(u.sunColor!.value);
-    this.sun.intensity = (a.sunIntensity + (b.sunIntensity - a.sunIntensity) * t) * this.look.light + flash * 3;
+    mixHex(this.sun.color, a.sun, b.sun, t);
+    this.sun.intensity = (a.sunIntensity + (b.sunIntensity - a.sunIntensity) * t) * this.look.light * twilight + flash * 3;
     this.sun.position.copy(player).addScaledVector(this.sunDirection, 150);
     this.sun.target.position.copy(player);
     this.hemi.intensity = (a.hemi + (b.hemi - a.hemi) * t) * (0.6 + this.look.light * 0.4) + flash * 2;
@@ -156,7 +158,7 @@ export class Environment {
 
     if (this.precip) {
       this.precip.uniforms.uTime.value = time;
-      this.precip.uniforms.uOrigin.value.set(player.x, player.y + 6, player.z);
+      this.precip.uniforms.uOrigin.value.set(player.x, player.y + 8, player.z);
     }
 
     // Refresh the reflection environment occasionally as the sky changes.

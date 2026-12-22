@@ -25,6 +25,7 @@ export function pbr(kind: TextureKind, size: number, o: MatOptions = {}): THREE.
     const [u, v] = typeof o.repeat === 'number' ? [o.repeat, o.repeat] : o.repeat;
     c.repeat.set(u, v);
     c.needsUpdate = true;
+    c.userData.owned = true; // disposed with its world
     return c;
   };
   const m = new THREE.MeshStandardMaterial({

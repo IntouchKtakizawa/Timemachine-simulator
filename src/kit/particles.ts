@@ -15,6 +15,8 @@ export interface EmitterOptions {
   additive?: boolean;
   /** Rising particles (smoke, embers) grow and fade over their life. */
   plume?: boolean;
+  /** Render as falling streaks (rain). */
+  streak?: boolean;
   seed?: () => number;
 }
 
@@ -38,7 +40,7 @@ export function makeParticles(o: EmitterOptions): { points: THREE.Points; unifor
     transparent: true,
     depthWrite: false,
     blending: o.additive ? THREE.AdditiveBlending : THREE.NormalBlending,
-    defines: o.plume ? { PLUME: 1 } : {},
+    defines: { ...(o.plume && { PLUME: 1 }), ...(o.streak && { STREAK: 1 }) },
     vertexShader: `
       attribute float seed;
       uniform float uTime, uSize, uDrift;
@@ -54,13 +56,17 @@ export function makeParticles(o: EmitterOptions): { points: THREE.Points; unifor
           grow = 0.4 + life * 2.2;
           vFade = smoothstep(0.0, 0.1, life) * (1.0 - life);
         #else
-          p = (fract(position + uVel * uTime / max(uArea, vec3(0.001))) - 0.5) * uArea;
+          // Anchored in world space: the box follows its origin but particles do not.
+          p = (fract(position + (uVel * uTime - uOrigin) / max(uArea, vec3(0.001))) - 0.5) * uArea;
           vFade = 1.0;
         #endif
         p.x += sin(uTime * 0.7 + seed * 43.0) * uDrift;
         p.z += cos(uTime * 0.6 + seed * 71.0) * uDrift;
         vec4 mv = viewMatrix * vec4(p + uOrigin, 1.0);
         gl_PointSize = min(64.0, uSize * grow * 700.0 / max(0.1, -mv.z));
+        #ifdef STREAK
+          gl_PointSize = min(64.0, gl_PointSize * 6.0);
+        #endif
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: `
@@ -69,6 +75,9 @@ export function makeParticles(o: EmitterOptions): { points: THREE.Points; unifor
       varying float vFade;
       void main() {
         float d = length(gl_PointCoord - 0.5);
+        #ifdef STREAK
+          d = max(abs(gl_PointCoord.x - 0.5) * 9.0, abs(gl_PointCoord.y - 0.5));
+        #endif
         float a = smoothstep(0.5, 0.05, d) * uOpacity * vFade;
         if (a < 0.004) discard;
         gl_FragColor = vec4(uColor, a);

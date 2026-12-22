@@ -7,6 +7,7 @@ export const LAUNCH_ARGS = ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-b
 
 export async function open({ port = 4173, width = 1280, height = 720, preset } = {}) {
   // DEV=1 serves source lazily (no build step, safe while other destinations are being edited).
+  if (process.env.DEV) process.env.VITE_CACHE ??= `node_modules/.vite-${port}`;
   const server = process.env.DEV
     ? await createServer({ server: { port, strictPort: false, open: false, hmr: false, watch: null }, logLevel: 'silent' }).then((s) => s.listen())
     : await preview({ base: BASE, preview: { port, strictPort: false, open: false }, logLevel: 'silent' });

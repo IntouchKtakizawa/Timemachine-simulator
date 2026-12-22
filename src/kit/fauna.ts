@@ -1,5 +1,6 @@
 /** Flocks and quadrupeds. */
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { WorldBuilder } from './builder';
 import { flat } from './materials';
 
@@ -43,45 +44,78 @@ export interface Beast {
   horns?: number;
 }
 
-/** Procedural animal (ox, horse, sauropod, theropod, horned dinosaur) walking a loop. */
+/** One continuous skin through elliptical cross-sections [y, z, halfWidth, halfHeight]. */
+function loft(rings: [number, number, number, number][], sides = 18): THREE.BufferGeometry {
+  const curveA = new THREE.CatmullRomCurve3(rings.map(([y, z]) => new THREE.Vector3(0, y, z)));
+  const curveB = new THREE.CatmullRomCurve3(rings.map(([, , w, h]) => new THREE.Vector3(w, h, 0)));
+  const steps = rings.length * 5;
+  const pos: number[] = [], idx: number[] = [], uv: number[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const c = curveA.getPoint(t), r = curveB.getPoint(t), d = curveA.getTangent(t);
+    const up = new THREE.Vector3(0, d.z, -d.y).normalize(); // perpendicular to the spine, in the y/z plane
+    for (let k = 0; k <= sides; k++) {
+      const a = (k / sides) * Math.PI * 2;
+      const u = Math.sin(a) * Math.max(0.001, r.y);
+      pos.push(Math.cos(a) * Math.max(0.001, r.x), c.y + up.y * u, c.z + up.z * u);
+      uv.push(k / sides, t);
+      if (i < steps && k < sides) {
+        const p = i * (sides + 1) + k, q = p + sides + 1;
+        idx.push(p, p + 1, q, p + 1, q + 1, q);
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Procedural animal (ox, donkey, sauropod, theropod, horned dinosaur) walking a loop. */
 export function beast(b: WorldBuilder, o: Beast): THREE.Group {
   const L = o.length, g = new THREE.Group();
-  const skin = flat(o.color, { roughness: 0.95, flatShading: false });
-  const sphere = new THREE.SphereGeometry(1, 16, 12);
-  const add = (mat: THREE.Material, geo: THREE.BufferGeometry, x: number, y: number, z: number, sx = 1, sy = 1, sz = 1, rx = 0) => {
+  const skin = flat(o.color, { roughness: 0.95, side: THREE.DoubleSide });
+  const add = (mat: THREE.Material, geo: THREE.BufferGeometry, x = 0, y = 0, z = 0) => {
     const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z);
-    m.scale.set(sx, sy, sz);
-    m.rotation.x = rx;
     g.add(m);
     return m;
   };
-  const hip = L * (o.legs === 2 ? 0.5 : 0.36);
-  add(skin, sphere, 0, hip, 0, L * 0.17, L * 0.18, L * 0.36);
-  const chain = (from: THREE.Vector3, to: THREE.Vector3, r0: number, r1: number, n: number, sag: number) => {
-    for (let i = 0; i <= n; i++) {
-      const t = i / n, r = r0 + (r1 - r0) * t;
-      const p = from.clone().lerp(to, t);
-      add(skin, sphere, p.x, p.y - Math.sin(t * Math.PI) * sag, p.z, r, r, r * 1.6);
-    }
-  };
-  const neck = (o.neck ?? 0.22) * L;
-  const headAt = new THREE.Vector3(0, hip + neck * 0.75, L * 0.34 + neck * 0.65);
-  chain(new THREE.Vector3(0, hip + L * 0.05, L * 0.28), headAt, L * 0.1, L * 0.055, 8, -neck * 0.05);
-  add(skin, sphere, 0, headAt.y, headAt.z + L * 0.06, L * 0.065, L * 0.06, L * 0.12);
+  const hip = L * (o.legs === 2 ? 0.5 : 0.4);
+  const neck = (o.neck ?? 0.22) * L, tail = (o.tail ?? 0.35) * L;
+  const headY = hip + neck * 0.75, headZ = L * 0.34 + neck * 0.65;
+  const ring = (y: number, z: number, w: number, h: number): [number, number, number, number] => [y, z, w * L, h * L];
+  add(skin, loft([
+    ring(hip * 0.55, -L * 0.3 - tail, 0.004, 0.004),
+    ring(hip * 0.72, -L * 0.3 - tail * 0.6, 0.03, 0.035),
+    ring(hip * 0.95, -L * 0.3 - tail * 0.2, 0.07, 0.08),
+    ring(hip + L * 0.03, -L * 0.22, 0.14, 0.16),
+    ring(hip, -L * 0.02, 0.17, 0.19),
+    ring(hip + L * 0.02, L * 0.18, 0.15, 0.17),
+    ring(hip + L * 0.06, L * 0.3, 0.095, 0.11),
+    ring(hip + (headY - hip) * 0.6, L * 0.3 + (headZ - L * 0.3) * 0.55, 0.055, 0.065),
+    ring(headY, headZ, 0.052, 0.058),
+    ring(headY + L * 0.005, headZ + L * 0.07, 0.066, 0.062),
+    ring(headY - L * 0.02, headZ + L * 0.15, 0.038, 0.036),
+    ring(headY - L * 0.028, headZ + L * 0.185, 0.004, 0.004),
+  ]));
   const eye = flat(0x0a0a08, { roughness: 0.2 });
-  for (const s of [-1, 1]) add(eye, sphere, s * L * 0.052, headAt.y + L * 0.02, headAt.z + L * 0.1, L * 0.012, L * 0.012, L * 0.012);
+  const dot = new THREE.SphereGeometry(L * 0.012, 8, 6);
+  for (const s of [-1, 1]) add(eye, dot, s * L * 0.062, headY + L * 0.022, headZ + L * 0.07);
   if (o.horns) {
     const horn = flat(0xd9ccaa);
-    const cone = new THREE.ConeGeometry(L * 0.018, L * 0.16, 8);
-    for (let i = 0; i < o.horns; i++) add(horn, cone, (i - (o.horns - 1) / 2) * L * 0.07, headAt.y + L * 0.09, headAt.z + L * 0.1, 1, 1, 1, 0.9);
-    add(skin, sphere, 0, headAt.y + L * 0.05, headAt.z - L * 0.02, L * 0.14, L * 0.13, L * 0.025);
+    const cone = new THREE.ConeGeometry(L * 0.018, L * 0.17, 9).translate(0, L * 0.085, 0);
+    for (let i = 0; i < o.horns; i++) add(horn, cone, (i - (o.horns - 1) / 2) * L * 0.07, headY + L * 0.045, headZ + L * 0.08).rotation.x = 0.95;
+    add(skin, new THREE.SphereGeometry(L * 0.14, 20, 12).scale(1, 0.95, 0.16), 0, headY + L * 0.06, headZ - L * 0.01).rotation.x = -0.5;
   }
-  const tail = (o.tail ?? 0.35) * L;
-  chain(new THREE.Vector3(0, hip, -L * 0.28), new THREE.Vector3(0, hip * 0.55, -L * 0.3 - tail), L * 0.1, L * 0.018, 10, -tail * 0.08);
-  const legGeo = new THREE.CylinderGeometry(L * 0.045, L * 0.032, hip, 10);
-  legGeo.translate(0, -hip / 2, 0);
-  const zs = o.legs === 2 ? [-0.04] : [0.2, -0.2];
+  const legGeo = mergeGeometries([
+    new THREE.SphereGeometry(L * 0.062, 12, 10).scale(0.8, 1.5, 1.1).translate(0, -L * 0.04, 0).toNonIndexed(),
+    new THREE.CylinderGeometry(L * 0.045, L * 0.028, hip, 10).translate(0, -hip / 2, 0).toNonIndexed(),
+    new THREE.SphereGeometry(L * 0.038, 10, 6).scale(1, 0.5, 1.4).translate(0, -hip + L * 0.015, L * 0.012).toNonIndexed(),
+  ])!;
+  const zs = o.legs === 2 ? [-0.04] : [0.19, -0.19];
   const legs = zs.flatMap((z, row) => [-1, 1].map((s) => ({ m: add(skin, legGeo, s * L * 0.12, hip, z * L), phase: (s > 0 ? 0 : Math.PI) + row * Math.PI })));
   b.object(g);
   let [x, z] = o.path[0]!;

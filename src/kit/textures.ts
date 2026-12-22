@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { clamp, fbm, noise2 } from './math';
 
+export const TEXTURE_KINDS = ['sand', 'stone', 'blocks', 'plaster', 'wood', 'bark', 'ground', 'brick', 'tile', 'metal', 'thatch', 'cobble'] as const;
 export type TextureKind = 'sand' | 'stone' | 'blocks' | 'plaster' | 'wood' | 'bark' | 'ground' | 'brick' | 'tile' | 'metal' | 'thatch' | 'cobble';
 
 interface Sample { h: number; shade: number; rough: number }

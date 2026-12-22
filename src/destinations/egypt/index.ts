@@ -30,7 +30,7 @@ export function build(ctx: BuildContext): World {
   const b = new WorldBuilder(ctx, 2500);
   const size = ctx.quality.textureSize;
   const limestone = pbr('blocks', size, { color: 0xf3e9d2, worldScale: 0.22 });
-  const casing = pbr('blocks', size, { color: 0xfff6e2, worldScale: 0.06, roughness: 0.55 });
+  const casing = pbr('plaster', size, { color: 0xfff4de, worldScale: 0.05, roughness: 0.5 });
   const core = pbr('blocks', size, { color: 0xd4ab74, worldScale: 0.16 });
   const granite = pbr('stone', size, { color: 0xa4604d, worldScale: 0.3, roughness: 0.45 });
   const mud = pbr('plaster', size, { color: 0xb8875a, worldScale: 0.35 });
@@ -48,7 +48,7 @@ export function build(ctx: BuildContext): World {
   b.startHour = 9;
   b.grade = { tint: [1.05, 1, 0.92], saturation: 1.1, contrast: 1.07, vignette: 0.28, bloom: 0.28 };
   b.skyKeys = [
-    { t: 0, zenith: 0x040817, horizon: 0x111b35, ground: 0x151009, sun: 0xa9c0ff, sunIntensity: 0.45, hemi: 0.35, fog: 0x0e1528, fogDensity: 0.0028, exposure: 1.2 },
+    { t: 0, zenith: 0x0a1533, horizon: 0x223660, ground: 0x2a2014, sun: 0xb8ccff, sunIntensity: 1.1, hemi: 0.95, fog: 0x17213a, fogDensity: 0.0028, exposure: 1.35 },
     { t: 5.5, zenith: 0x27407a, horizon: 0xe2906a, ground: 0x4a3524, sun: 0xffa066, sunIntensity: 1.2, hemi: 0.6, fog: 0xb98773, fogDensity: 0.0034 },
     { t: 8, zenith: 0x3d79c9, horizon: 0xf0d9ae, ground: 0x8a6b44, sun: 0xfff0cf, sunIntensity: 2.6, hemi: 0.75, fog: 0xe3cda6, fogDensity: 0.0022, exposure: 0.95 },
     { t: 12, zenith: 0x2f6fc8, horizon: 0xd9e2e4, ground: 0xa08055, sun: 0xfffaee, sunIntensity: 3.1, hemi: 0.85, fog: 0xdcd3bd, fogDensity: 0.0018, exposure: 0.88 },
@@ -74,9 +74,9 @@ export function build(ctx: BuildContext): World {
     b.add(new THREE.ConeGeometry(half, h, 4, 1).rotateY(Math.PI / 4).toNonIndexed(), mat, { x, z, y: h / 2 - 0.5 }, false, true);
     if (capped) b.add(new THREE.ConeGeometry(half * 0.045, h * 0.045, 4, 1).rotateY(Math.PI / 4), gold, { x, z, y: h * 0.978 }, false, false);
   };
-  pyramid(-58, -165, 108, 68, casing, true);  // Khufu
-  pyramid(62, -205, 104, 67, casing, true);   // Khafre
-  for (const [x, z] of [[-4, -175], [4, -182], [12, -189]] as const) pyramid(x, z, 11, 7, casing, false); // satellite pyramids, compressed
+  pyramid(62, -205, 108, 68, casing, true);    // Khufu, north-east
+  pyramid(-58, -165, 104, 67, casing, true);   // Khafre, south-west of Khufu
+  for (const z of [-182, -196, -210]) pyramid(132, z, 11, 7, casing, false); // queens' pyramids east of Khufu
 
   // Menkaure's pyramid, unfinished: stepped courses, granite casing at the base, supply ramp.
   for (let i = 0; i < 9; i++) {
@@ -90,9 +90,11 @@ export function build(ctx: BuildContext): World {
 
   // ── Great Sphinx ──────────────────────────────────────────
   const sx = 4, sz = -68;
-  b.box(9, 1, 22, limestone, { x: sx, z: sz });
-  b.colliders.push({ kind: 'box', x: sx, z: sz + 1, hx: 4.8, hz: 12 });
-  const lion = (geo: THREE.BufferGeometry, x: number, y: number, z: number, s: [number, number, number], mat: THREE.Material = sandStone, rx = 0) => b.add(geo, mat, { x: sx + x, y, z: sz + z, s, rx });
+  // Local +z is the face; the statue looks east (+x).
+  const east = Math.PI / 2;
+  b.box(9, 0.7, 22, sandStone, { x: sx, z: sz, ry: east });
+  b.colliders.push({ kind: 'box', x: sx + 1, z: sz, hx: 12, hz: 4.8 });
+  const lion = (geo: THREE.BufferGeometry, x: number, y: number, z: number, s: [number, number, number], mat: THREE.Material = sandStone, rx = 0) => b.add(geo, mat, { x: sx + z, y, z: sz - x, s, rx, ry: east });
   const ball = () => new THREE.SphereGeometry(1, 28, 20);
   lion(ball(), 0, 3.6, -3, [2.9, 2.8, 7]);               // body
   lion(ball(), 0, 3.4, -8, [3.6, 3.2, 3.6]);             // haunches
@@ -106,7 +108,7 @@ export function build(ctx: BuildContext): World {
   lion(new THREE.SphereGeometry(1.75, 24, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), 0, 10.0, 4.1, [1, 0.8, 0.95], nemesGold);
   // Flaring side drapes falling to the shoulders, with lappets over the chest.
   for (const s of [-1, 1]) {
-    for (let i = 0; i < 8; i++) b.add(new THREE.BoxGeometry(0.75 + i * 0.13, 0.36, 0.9), i % 2 ? nemesBlue : nemesGold, { x: sx + s * (1.45 + i * 0.07), y: 10.1 - i * 0.36, z: sz + 4.3 });
+    for (let i = 0; i < 8; i++) lion(new THREE.BoxGeometry(0.75 + i * 0.13, 0.36, 0.9), s * (1.45 + i * 0.07), 10.1 - i * 0.36, 4.3, [1, 1, 1], i % 2 ? nemesBlue : nemesGold);
     for (let i = 0; i < 6; i++) lion(new THREE.BoxGeometry(0.75, 0.4, 0.3), s * 1.25, 7.6 - i * 0.4, 5.5, [1, 1, 1], i % 2 ? nemesGold : nemesBlue);
   }
   lion(new THREE.ConeGeometry(0.18, 0.7, 8), 0, 10.7, 5.6, [1, 1, 1], gold, 0.35);
@@ -226,6 +228,12 @@ export function build(ctx: BuildContext): World {
   b.add(new THREE.PlaneGeometry(6.4, 8.9, 1, 1), linen, { x: -10.5, z: 6.75, y: 2.72, rx: -Math.PI / 2 });
   b.audio.push({ kind: 'market', position: [-12, 1.5, 6], volume: 0.55, radius: 22 });
 
+  // Torches along the lanes so the settlement reads at night.
+  for (const [x, z] of [[-14, 18], [-13, -3], [18, -8], [18, 12]] as const) {
+    b.cylinder(0.07, 0.09, 2.1, wood, { x, z, solid: true });
+    fire(b, x, 2.2, z, 0.45);
+  }
+
   // Scribe's station under a shade.
   b.box(1.2, 0.35, 0.8, wood, { x: 12, z: 8, solid: true });
   b.box(0.5, 0.02, 0.36, linen, { x: 12, z: 8, y: 0.36 });
@@ -255,8 +263,10 @@ export function build(ctx: BuildContext): World {
   for (let z = -8; z > -34; z -= 2.5) b.box(3, 0.08, 0.3, wood, { x: -37.5, z, y: 0.02 }); // track timbers toward the ramp
 
   // ── People and animals ────────────────────────────────────
-  const skin = () => b.pick([0x9a5f38, 0xa86b42, 0x8a5232, 0xb0744a]);
-  const kilt = (path: [number, number][], extra: Partial<Person> = {}): Person => ({ path, top: skin(), bottom: 0xede4cf, skirt: 'short', head: b.pick(['hair', 'hair', 'cloth'] as const), headColor: b.pick([0x17100b, 0xe6dcc3]), ...extra, skin: extra.skin });
+  const kilt = (path: [number, number][], extra: Partial<Person> = {}): Person => {
+    const skin = b.pick([0x9a5f38, 0xa86b42, 0x8a5232, 0xb0744a]); // bare torso: same tone everywhere
+    return { path, skin, top: skin, bottom: 0xede4cf, skirt: 'short', head: b.pick(['hair', 'hair', 'cloth'] as const), headColor: b.pick([0x17100b, 0xe6dcc3]), ...extra };
+  };
   const dress = (path: [number, number][], extra: Partial<Person> = {}): Person => ({ path, top: 0xf0e8d6, bottom: 0xf0e8d6, skirt: 'long', head: 'hair', headColor: 0x14100d, ...extra });
   const crew: Person[] = [];
   for (let i = 0; i < 4; i++) for (const s of [-0.75, 0.75]) crew.push(kilt([[-36 + s + (4 + i * 1.3) * 0.15, -2 - i * 1.3]], { activity: 'work', yaw: Math.PI + 0.15 }));
@@ -298,13 +308,13 @@ export function build(ctx: BuildContext): World {
   );
 
   // ── Sites and knowledge ───────────────────────────────────
-  b.poi({ id: 'khufu', title: 'The Great Pyramid of Khufu', position: [-30, 1.3, -78], status: 'evidence', radius: 5,
+  b.poi({ id: 'khufu', title: 'The Great Pyramid of Khufu', position: [30, 1.3, -78], status: 'evidence', radius: 5,
     body: 'Finished a few decades before this moment, it stood about 146 m tall in a smooth casing of fine white Tura limestone. It remained the tallest human-made structure for roughly 3,800 years.',
     note: 'The monument is real. Its size and distance are compressed here so it fits the scene. The gilded capstone you see is speculative: no capstone decoration survives.', sources: [GIZA] });
   b.poi({ id: 'menkaure', title: 'A pyramid still rising', position: [-30, 1.3, -48], status: 'reconstruction', radius: 4,
     body: 'King Menkaure’s pyramid, the smallest of the three great Giza pyramids, was begun around now. Its lower courses were cased in red granite from Aswan, and it was never completely finished.',
     note: 'Ramps were certainly used to raise stone, but their exact shape is still debated. This straight ramp is one plausible design.', sources: [GIZA] });
-  b.poi({ id: 'sphinx', title: 'The Great Sphinx', position: [4, 1.6, -54.5], status: 'evidence', radius: 4.5,
+  b.poi({ id: 'sphinx', title: 'The Great Sphinx', position: [4, 1.3, -61], status: 'evidence', radius: 4.5,
     body: 'Carved from the living bedrock of the plateau, most likely under King Khafre: a lion’s body with a royal head wearing the striped nemes headcloth.',
     note: 'Traces of pigment show it was painted. The exact colour scheme shown here is a reconstruction.', sources: [GIZA, LEHNER] });
   b.poi({ id: 'valley-temple', title: 'Khafre’s valley temple', position: [24, 1.4, -51], status: 'evidence', radius: 4,
