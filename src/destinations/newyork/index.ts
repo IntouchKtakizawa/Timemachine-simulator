@@ -12,9 +12,9 @@ import { plant } from '../../kit/vegetation';
 import { Rig, axle, block, facade, horse, nightGlow, pools, puffs, sign, traffic, type Vehicle } from '../london/shared';
 import type { BuildContext, Source, World } from '../../core/types';
 
-const LPC: Source = { title: 'NYC Landmarks Preservation Commission: Woolworth Building designation report (1983)' };
+const LPC: Source = { title: 'NYC Landmarks Preservation Commission: Woolworth Building designation report (1983)', url: 'https://s-media.nyc.gov/agencies/lpc/lp/1273.pdf' };
 const TRANSIT: Source = { title: 'New York Transit Museum', url: 'https://www.nytransitmuseum.org/' };
-const NARA18: Source = { title: 'US National Archives: the 18th Amendment', url: 'https://www.archives.gov/milestone-documents/18th-amendment' };
+const NARA18: Source = { title: 'US National Archives: the Constitution, Amendments 11–27', url: 'https://www.archives.gov/founding-docs/amendments-11-27' };
 const NARA19: Source = { title: 'US National Archives: the 19th Amendment', url: 'https://www.archives.gov/milestone-documents/19th-amendment' };
 const FORD: Source = { title: 'The Henry Ford: the Model T', url: 'https://www.thehenryford.org/' };
 
@@ -43,7 +43,7 @@ export function build(ctx: BuildContext): World {
   b.spawn = { x: 12, z: 30, yaw: 0.3 };
   b.portal = [12, 0, 37];
   b.weather = ['clear', 'cloudy', 'rain', 'snow', 'fog'];
-  b.startHour = 16;
+  b.startHour = 14;
   b.grade = { tint: [1.03, 1, 0.95], saturation: 1.02, contrast: 1.08, vignette: 0.32, bloom: 0.28 };
   b.skyKeys = [
     { t: 0, zenith: 0x0a1330, horizon: 0x2c3450, ground: 0x181614, sun: 0xb4c6f0, sunIntensity: 1, hemi: 0.9, fog: 0x1a2032, fogDensity: 0.0026, exposure: 1.15 },
@@ -309,7 +309,7 @@ export function build(ctx: BuildContext): World {
   for (let i = 0; i < 24; i++) b.box(0.34, 0.05 + (i % 3) * 0.03, 0.42, i % 5 === 0 ? awnings[0]! : papers[i % 2]!, { x: NX - 0.35 + (i % 3) * 0.4, z: NZ - 1.25 + Math.floor(i / 3) * 0.36, y: 1 });
   sign(b, 'NEWS · MAGAZINES', 2.9, 0.42, { x: NX - 0.98, z: NZ, y: 2.72, ry: -Math.PI / 2 }, '#1d3a2c');
   sign(b, 'THE EVENING LEDGER\nPROHIBITION IN FORCE', 1.2, 0.75, { x: NX - 0.73, z: NZ + 0.7, y: 0.55, ry: -Math.PI / 2 }, '#e8e0cc', '#151210');
-  sign(b, 'THE MORNING CALL\nWOMEN PREPARE FOR\nFIRST NATIONAL VOTE', 1.2, 0.75, { x: NX - 0.73, z: NZ - 0.7, y: 0.55, ry: -Math.PI / 2 }, '#e8e0cc', '#151210');
+  sign(b, 'THE MORNING CALL\nWOMEN PREPARE TO\nVOTE NATIONWIDE', 1.2, 0.75, { x: NX - 0.73, z: NZ - 0.7, y: 0.55, ry: -Math.PI / 2 }, '#e8e0cc', '#151210');
   // Subway kiosk (IRT, open since 1904): glass and iron with a domed roof.
   const KZ = -6;
   b.box(1.9, 0.25, 3.4, granite, { x: 13.6, z: KZ });
@@ -389,7 +389,7 @@ export function build(ctx: BuildContext): World {
     body: 'Completed in 1913 to designs by Cass Gilbert, this Gothic tower clad in terracotta rises about 241 m. In 1920 it is the tallest building in the world.',
     note: 'Look north-west up the avenue. The building is real; its position, distance and detail are simplified.', sources: [LPC] });
   b.poi({ id: 'elevated', title: 'The elevated railway', position: [-11.4, 1.3, 1], status: 'evidence', radius: 4,
-    body: 'Trains on iron viaducts ran above several Manhattan avenues from the 1870s. Steam engines gave way to electric cars in the early 1900s. They were fast, loud and cast the street into shadow.',
+    body: 'Trains on iron viaducts ran above several Manhattan avenues from about 1870, after an experimental line of 1868. Steam engines gave way to electric cars in the early 1900s. They were fast, loud and cast the street into shadow.',
     note: 'This station, stair and train are a composite, not a specific line or stop.', sources: [TRANSIT] });
   b.poi({ id: 'newsstand', title: 'The newsstand', position: [11.6, 1.3, 19], status: 'reconstruction',
     body: 'New Yorkers in 1920 got their news on paper, from many competing daily editions in several languages. Stands like this crowded busy corners and station stairs.',
@@ -412,7 +412,7 @@ export function build(ctx: BuildContext): World {
   b.collectible({ id: 'radio', title: 'No radio on this street', position: [-12.5, 1, -17], status: 'evidence', fact: 'Pittsburgh’s KDKA began regular commercial broadcasts in November 1920. Home radio sets are still a novelty; New York’s big stations are yet to start.' });
   b.collectible({ id: 'skyline', title: 'Buildings not yet here', position: [12.5, 1, -46], status: 'evidence', fact: 'The Chrysler Building (1930) and Empire State Building (1931) do not exist yet.' });
   b.collectible({ id: 'zoning', title: 'Why towers step back', position: [-12.5, 1, -52], status: 'evidence', fact: 'A 1916 zoning rule makes new skyscrapers set back as they rise, to let daylight reach the street.' });
-  b.collectible({ id: 'census', title: 'Five and a half million', position: [13, 1, 45], status: 'evidence', fact: 'The 1920 census counts about 5.6 million New Yorkers. Roughly a third were born outside the United States.' });
+  b.collectible({ id: 'census', title: 'Five and a half million', position: [13, 1, 45], status: 'evidence', fact: 'The 1920 census counts about 5.6 million New Yorkers. More than a third were born outside the United States.' });
 
   return b.finish();
 }

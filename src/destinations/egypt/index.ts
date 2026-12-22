@@ -12,7 +12,7 @@ import { water } from '../../kit/water';
 import type { BuildContext, Source, World } from '../../core/types';
 
 const LEHNER: Source = { title: 'AERA: Lost City of the Pyramid Builders excavations', url: 'https://aeraweb.org/' };
-const MERER: Source = { title: 'P. Tallet, Diary of Merer papyri from Wadi al-Jarf', url: 'https://en.wikipedia.org/wiki/Diary_of_Merer' };
+const MERER: Source = { title: 'P. Tallet, Les papyrus de la mer Rouge I: le « journal de Merer » (IFAO, 2017)', url: 'https://www.ifao.egnet.net/uploads/publications/sommaires/IF1150.pdf' };
 const GIZA: Source = { title: 'UNESCO: Memphis and its Necropolis', url: 'https://whc.unesco.org/en/list/86/' };
 
 const WATER_Y = -0.45;
@@ -310,10 +310,10 @@ export function build(ctx: BuildContext): World {
   // ── Sites and knowledge ───────────────────────────────────
   b.poi({ id: 'khufu', title: 'The Great Pyramid of Khufu', position: [30, 1.3, -78], status: 'evidence', radius: 5,
     body: 'Finished a few decades before this moment, it stood about 146 m tall in a smooth casing of fine white Tura limestone. It remained the tallest human-made structure for roughly 3,800 years.',
-    note: 'The monument is real. Its size and distance are compressed here so it fits the scene. The gilded capstone you see is speculative: no capstone decoration survives.', sources: [GIZA] });
+    note: 'The monument is real. Its size and distance are compressed here so it fits the scene. The gilded capstone you see is speculative: no capstone from this pyramid has been found.', sources: [GIZA] });
   b.poi({ id: 'menkaure', title: 'A pyramid still rising', position: [-30, 1.3, -48], status: 'reconstruction', radius: 4,
     body: 'King Menkaure’s pyramid, the smallest of the three great Giza pyramids, was begun around now. Its lower courses were cased in red granite from Aswan, and it was never completely finished.',
-    note: 'Ramps were certainly used to raise stone, but their exact shape is still debated. This straight ramp is one plausible design.', sources: [GIZA] });
+    note: 'Ramps were certainly used to raise stone, but their exact shape is still debated. This straight ramp is one plausible design. Menkaure’s reign dates are uncertain, so work may have begun a little before 2500 BCE.', sources: [GIZA] });
   b.poi({ id: 'sphinx', title: 'The Great Sphinx', position: [4, 1.3, -61], status: 'evidence', radius: 4.5,
     body: 'Carved from the living bedrock of the plateau, most likely under King Khafre: a lion’s body with a royal head wearing the striped nemes headcloth.',
     note: 'Traces of pigment show it was painted. The exact colour scheme shown here is a reconstruction.', sources: [GIZA, LEHNER] });

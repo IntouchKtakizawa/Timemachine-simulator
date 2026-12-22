@@ -14,7 +14,7 @@ import { Rig, block, facade, horse, nightGlow, pools, puffs, sign, traffic, axle
 import type { BuildContext, Source, World } from '../../core/types';
 
 const MAYHEW: Source = { title: 'Henry Mayhew, London Labour and the London Poor (1851)' };
-const STPAULS: Source = { title: 'St Paul’s Cathedral: history', url: 'https://www.stpauls.co.uk/history-collections' };
+const STPAULS: Source = { title: 'St Paul’s Cathedral: history', url: 'https://www.stpauls.co.uk/our-timeline' };
 const PARL: Source = { title: 'UK Parliament: the great fire of 1834 and the rebuilding', url: 'https://www.parliament.uk/about/living-heritage/building/palace/' };
 const SCIENCE: Source = { title: 'Science Museum Group collection', url: 'https://collection.sciencemuseumgroup.org.uk/' };
 const MET: Source = { title: 'Metropolitan Police: history', url: 'https://www.met.police.uk/police-forces/metropolitan-police/areas/about-us/about-the-met/met-museums-archives/' };
@@ -46,7 +46,7 @@ export function build(ctx: BuildContext): World {
   b.spawn = { x: 0, z: 30, yaw: 0 };
   b.portal = [0, 0, 37];
   b.weather = ['cloudy', 'fog', 'rain', 'clear'];
-  b.startHour = 17;
+  b.startHour = 13;
   b.grade = { tint: [1.02, 0.99, 0.95], saturation: 0.95, contrast: 1.08, vignette: 0.36, bloom: 0.28 };
   b.skyKeys = [
     { t: 0, zenith: 0x0b1024, horizon: 0x2b2c3c, ground: 0x161210, sun: 0xaebde8, sunIntensity: 1, hemi: 0.95, fog: 0x1b1e2a, fogDensity: 0.0032, exposure: 1.35 },
@@ -460,7 +460,7 @@ export function build(ctx: BuildContext): World {
     body: 'The Thames was a highway: sailing barges, coal ships, paddle steamers and flat lighters that carried cargo from ship to wharf. It was also London’s main sewer until works that followed the “Great Stink” of 1858.',
     note: 'There is no stone embankment here yet. Vessel positions and numbers are illustrative.', sources: [MAYHEW] });
   b.poi({ id: 'parliament', title: 'Parliament under scaffolding', position: [-38, 1.3, -33], status: 'evidence', radius: 4,
-    body: 'The old Palace of Westminster burned in 1834. In 1850 its replacement is still going up: the Lords have moved in, but the Commons chamber and the great towers are unfinished. The clock tower will not be complete until 1859.',
+    body: 'The old Palace of Westminster burned in 1834. In 1850 its replacement is still going up: the Lords have moved in, MPs are only now trying out the new Commons chamber (it opens properly in 1852), and the great towers are unfinished. The clock tower will not be complete until 1859.',
     note: 'Look west across the river. The building is shown far closer and simpler than in life; its progress is approximated.', sources: [PARL] });
 
   b.collectible({ id: 'exhibition', title: 'Crystal Palace, not yet', position: [-5.8, 1, 4.8], status: 'evidence', fact: 'The Great Exhibition opens in Hyde Park in May 1851. Its glass hall is only now being planned and built.' });

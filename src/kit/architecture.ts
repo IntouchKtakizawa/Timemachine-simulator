@@ -97,7 +97,7 @@ export function windowMaterial(b: WorldBuilder, color = 0xffc878, strength = 2.2
   const key = `${color}:${strength}`;
   let m = byColor.get(key);
   if (!m) {
-    m = new THREE.MeshStandardMaterial({ color: 0x1b2633, roughness: 0.12, metalness: 0.6, emissive: color, emissiveIntensity: 0 });
+    m = new THREE.MeshStandardMaterial({ color: 0x3a5270, roughness: 0.08, metalness: 0.75, emissive: color, emissiveIntensity: 0 });
     byColor.set(key, m);
     const mat = m;
     b.onUpdate((_, c) => { mat.emissiveIntensity = Math.max(0, 1 - c.daylight * 1.4) * strength; });

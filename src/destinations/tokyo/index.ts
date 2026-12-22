@@ -877,7 +877,7 @@ export function build(ctx: BuildContext): World {
   b.poi({ id: 'tower', title: 'A mast on the skyline', position: [0, 1.3, -48], status: 'reconstruction', radius: 4.5,
     body: 'Tokyo’s real landmarks of this kind are Tokyo Tower (completed 1958, 333 m) and Tokyo Skytree (completed 2012, 634 m), a broadcasting tower.',
     note: 'The tower you see is an invented design and matches neither one. Its distance and height are not to scale.',
-    sources: [{ title: 'Tokyo Skytree official website', url: 'https://www.tokyo-skytree.jp/en/' }, { title: 'Tokyo Tower official website', url: 'https://www.tokyotower.co.jp/en/' }] });
+    sources: [{ title: 'Tokyo Skytree official website', url: 'https://en.tokyo-skytree.jp/' }, { title: 'Tokyo Tower official website', url: 'https://www.tokyotower.co.jp/' }] });
   b.poi({ id: 'quake', title: 'Braced against earthquakes', position: [6, 1.3, -25], status: 'evidence',
     body: 'Japan tightened its seismic building standard in 1981. Many older buildings have since been assessed and some strengthened, for instance with steel braces fixed across the outside.',
     note: 'This building and its braces are illustrative, not an engineering design.', sources: [{ title: 'Building Standards Act of Japan (seismic provisions revised 1981)' }] });

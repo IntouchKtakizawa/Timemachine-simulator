@@ -199,26 +199,28 @@ export function build(ctx: BuildContext): World {
   );
 
   // ── Sites and knowledge ───────────────────────────────────
-  const ERICKSON: Source = { title: 'Erickson et al. (2004), “Gigantism and comparative life-history parameters of tyrannosaurid dinosaurs”, Nature 430: 772–775' };
-  const BITE: Source = { title: 'Bates & Falkingham (2012), “Estimating maximum bite performance in Tyrannosaurus rex using multi-body dynamics”, Biology Letters 8: 660–664' };
-  const HORNS: Source = { title: 'Scannella et al. (2014), “Evolutionary trends in Triceratops from the Hell Creek Formation, Montana”, PNAS 111: 10245–10250' };
-  const COMB: Source = { title: 'Bell et al. (2014), “A mummified duck-billed dinosaur with a soft-tissue cock’s comb”, Current Biology 24: 70–75' };
+  const ERICKSON: Source = { title: 'Erickson et al. (2004), “Gigantism and comparative life-history parameters of tyrannosaurid dinosaurs”, Nature 430: 772–775', url: 'https://doi.org/10.1038/nature02699' };
+  const WOODWARD: Source = { title: 'Woodward et al. (2026), “Prolonged growth and extended subadult development in the Tyrannosaurus rex species complex”, PeerJ 14: e20469', url: 'https://doi.org/10.7717/peerj.20469' };
+const BITE: Source = { title: 'Bates & Falkingham (2012), “Estimating maximum bite performance in Tyrannosaurus rex using multi-body dynamics”, Biology Letters 8: 660–664', url: 'https://doi.org/10.1098/rsbl.2012.0056' };
+  const HORNS: Source = { title: 'Scannella et al. (2014), “Evolutionary trends in Triceratops from the Hell Creek Formation, Montana”, PNAS 111: 10245–10250', url: 'https://doi.org/10.1073/pnas.1313334111' };
+  const COMB: Source = { title: 'Bell et al. (2014), “A mummified duck-billed dinosaur with a soft-tissue cock’s comb”, Current Biology 24: 70–75', url: 'https://doi.org/10.1016/j.cub.2013.11.008' };
   const WITTON: Source = { title: 'Witton & Naish (2008), “A reappraisal of azhdarchid pterosaur functional morphology and paleoecology”, PLoS ONE 3: e2271', url: 'https://doi.org/10.1371/journal.pone.0002271' };
-  const FLORA: Source = { title: 'Johnson (2002), “Megaflora of the Hell Creek and lower Fort Union Formations in the western Dakotas”, GSA Special Paper 361' };
-  const IMPACT: Source = { title: 'Schulte et al. (2010), “The Chicxulub asteroid impact and mass extinction at the Cretaceous–Paleogene boundary”, Science 327: 1214–1218' };
+  const SERENO: Source = { title: 'Sereno et al. (2026; online 2025), “Duck-billed dinosaur fleshy midline and hooves reveal terrestrial clay-template ‘mummification’”, Science 391', url: 'https://doi.org/10.1126/science.adw3536' };
+const FLORA: Source = { title: 'Johnson (2002), “Megaflora of the Hell Creek and lower Fort Union Formations in the western Dakotas”, GSA Special Paper 361' };
+  const IMPACT: Source = { title: 'Schulte et al. (2010), “The Chicxulub asteroid impact and mass extinction at the Cretaceous–Paleogene boundary”, Science 327: 1214–1218', url: 'https://doi.org/10.1126/science.1177265' };
 
   b.poi({ id: 'tyrannosaurus', title: 'Tyrannosaurus rex', position: [-3, 1.3, 14], status: 'reconstruction', radius: 5,
-    body: 'About 12 m long, with a skull built to crush bone. Growth rings in fossil bones show it put on weight explosively in its teens and was fully grown at around twenty.',
-    note: 'The skeleton and bite strength are well studied. Skin colour, stripes, soft tissue, how much the teeth showed and every sound are informed guesses.', sources: [ERICKSON, BITE] });
+    body: 'About 12 m long, with a skull built to crush bone. Growth rings in fossil bones record its growth year by year. How fast it grew is debated: estimates for reaching full size range from about 20 to 40 years.',
+    note: 'The skeleton and bite strength are well studied. Skin colour, stripes, soft tissue, how much the teeth showed and every sound are informed guesses. A 2004 study had it nearly full-grown by about 20; a 2026 study argues for about 40.', sources: [ERICKSON, WOODWARD, BITE] });
   b.poi({ id: 'triceratops', title: 'Triceratops', position: [-18, 1.3, 11], status: 'reconstruction', radius: 4.5,
     body: 'Among the most common large dinosaurs found in the Hell Creek rocks. Two long brow horns, a short nose horn, a shearing beak and a solid bony frill that changed shape as the animal grew.',
     note: 'Grouping these animals together, and the frill’s colour, are invented. Whether Triceratops lived in herds is not settled.', sources: [HORNS] });
   b.poi({ id: 'edmontosaurus', title: 'Edmontosaurus at the water', position: [1, 1.3, -9], status: 'reconstruction', radius: 4,
     body: 'A large duck-billed plant eater with hundreds of tightly packed teeth for grinding tough plants. Bone beds suggest these animals could gather in large numbers.',
-    note: 'Rare “mummies” preserve skin texture, but not colour. A fleshy head comb is known from an earlier Edmontosaurus species and is not shown here.', sources: [COMB] });
+    note: 'Rare “mummies” preserve skin, but not colour. Specimens described in 2025 show a fleshy ridge along the neck and back, a row of tail spikes and hooves; the model follows these only loosely. A soft head comb is known from the related Edmontosaurus regalis and is not shown.', sources: [SERENO, COMB] });
   b.poi({ id: 'azhdarchid', title: 'Giants of the air, on foot', position: [8.5, 1.3, 9], status: 'reconstruction', radius: 4,
     body: 'Azhdarchids were pterosaurs with very long necks and toothless beaks. The largest had wingspans near 10 m. Anatomy and trackways suggest they often hunted small animals while walking on the ground.',
-    note: 'Only fragments of azhdarchids are known from Hell Creek, so the body, crest and colours here are based on better-known relatives.', sources: [WITTON] });
+    note: 'Only fragments of azhdarchids are known from Hell Creek (one, Infernodrakon, was named in 2025 from a single neck bone), so the body, crest and colours here are based on better-known relatives.', sources: [WITTON] });
   b.poi({ id: 'trackway', title: 'Footprints in the mud', position: [12, 1.3, 23], status: 'speculative',
     body: 'A line of three-toed prints heads for the water. Real trackways record how an animal moved: stride length gives an estimate of speed, and several trails can show animals travelling together.',
     note: 'This particular trackway is invented for the scene.', sources: [] });

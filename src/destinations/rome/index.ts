@@ -661,7 +661,7 @@ export function build(ctx: BuildContext): World {
   // ── Sites and knowledge ───────────────────────────────────
   b.poi({ id: 'colosseum', title: 'The Flavian Amphitheatre', position: [13.5, 1.3, -4], status: 'evidence', radius: 5,
     body: 'Opened by Titus in 80 CE with a hundred days of games, it is now twenty years old. Three storeys of arches carry half-columns in Tuscan, Ionic and Corinthian order beneath a tall attic. It seated roughly 50,000. Romans did not yet call it the Colosseum; the name came in the Middle Ages, from the colossal statue nearby.',
-    note: 'The building survives in part. The statues and gilded shields follow ancient coin images and are reconstructed. The outline is true to size, but the rest of the city is compressed around it.', sources: [SUETONIUS, DIO, COLOSSEO] });
+    note: 'The building survives in part. The statues and gilded shields follow ancient coin images and are reconstructed. The outline is true to size, but the rest of the city is compressed around it. Capacity is an estimate; some put it well above 50,000.', sources: [SUETONIUS, DIO, COLOSSEO] });
   b.poi({ id: 'colossus', title: 'The colossus of the Sun', position: [-9, 1.3, -26], status: 'reconstruction', radius: 4.5,
     body: 'Nero had a bronze giant more than 30 m tall made for the entrance of his Golden House. After his death Vespasian had it rededicated to the Sun, with a crown of rays. Hadrian later moved it beside the amphitheatre using, it is said, 24 elephants; in 100 CE it has not moved yet.',
     note: 'Nothing of the statue survives. Its pose, gilding and exact spot are reconstructed from writers, coins and gems.', sources: [PLINY_COL, { title: 'Historia Augusta, Life of Hadrian 19' }] });
@@ -673,7 +673,7 @@ export function build(ctx: BuildContext): World {
     note: 'Its concrete core survived until 1936 and the foundations have been excavated. The finish, ball on top and water flow are reconstructed from coins.', sources: [COLOSSEO] });
   b.poi({ id: 'vesta', title: 'The fire of Vesta', position: [-47.5, 1.3, 20], status: 'reconstruction', radius: 4,
     body: 'Six Vestal priestesses tended a flame in this round temple. If it went out, it was taken as a grave danger to Rome. Vestals served for thirty years under a vow of chastity and held privileges other Roman women did not.',
-    note: 'The fragment standing today is from a later rebuilding after the fire of 191 CE. The form of the temple in 100 CE is inferred from coins and reliefs.', sources: [PLUTARCH, UNESCO] });
+    note: 'The columns standing today are a partial re-erection, begun in 1929, of a later rebuilding after the fire of 191 CE. The form of the temple in 100 CE is inferred from coins and reliefs.', sources: [PLUTARCH, UNESCO] });
   b.poi({ id: 'basilica', title: 'Basilica Aemilia', position: [-59, 1.3, -20.5], status: 'reconstruction', radius: 4.5,
     body: 'A basilica was a great roofed hall for law, banking and business, with shops along its front. Pliny counted this one, rebuilt by the family of Aemilius Paullus, among the most beautiful buildings in the world.',
     note: 'Only the lower courses and fragments survive. The two arcaded storeys and roof here are a simplified reconstruction.', sources: [PLINY_BAS] });
@@ -691,7 +691,7 @@ export function build(ctx: BuildContext): World {
   b.collectible({ id: 'concrete', title: 'Concrete that set wet', position: [-36, 1, -33], status: 'evidence', fact: 'Roman concrete mixed lime with volcanic ash, which lets it harden even under water and made vast vaults possible.' });
   b.collectible({ id: 'numerals', title: 'Numbered gates', position: [14, 1, -26], status: 'evidence', fact: 'The amphitheatre’s public arches carry carved Roman numerals. They most likely matched marks on spectators’ tokens, though no such ticket survives to prove it.' });
   b.collectible({ id: 'milestone', title: 'No wheels by day', position: [-46, 1, 6], status: 'evidence', fact: 'A law attributed to Julius Caesar kept most carts out of the city in daytime. Building materials for public works were an exception.' });
-  b.collectible({ id: 'timber', title: 'Trajan the emperor', position: [-70, 1, -12], status: 'evidence', fact: 'Trajan, born in Spain, became emperor in 98. He was the first emperor born in a province outside Italy to come to power, although his family had Italian roots.' });
+  b.collectible({ id: 'timber', title: 'Trajan the emperor', position: [-70, 1, -12], status: 'evidence', fact: 'Trajan, born in Spain, became emperor in 98. He is often called the first provincial emperor: Claudius was born in Gaul, but to Rome’s ruling family, while Trajan’s family had settled in Spain.' });
   b.collectible({ id: 'sacra', title: 'The Sacred Way', position: [-55, 1, 6], status: 'evidence', fact: 'Triumphal processions followed the Sacra Via up to the Capitol, past the oldest shrines of the city.' });
 
   return b.finish();

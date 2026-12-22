@@ -585,7 +585,7 @@ export function build(ctx: BuildContext): World {
     note: 'The statue is lost and its date is debated, roughly the 460s to 450s. Its pose, size and shield here are inferred from coins and later descriptions.', sources: [PAUSANIAS_ACR] });
   b.poi({ id: 'poikile', title: 'The Painted Stoa', position: [12, 1.3, -30], status: 'reconstruction', radius: 6,
     body: 'A new colonnade, built about fifteen years ago, hung with large painted wooden panels. They showed the Athenians’ victory at Marathon, a battle with the Amazons and the fall of Troy. Anyone could stroll here and talk; much later, the Stoic philosophers took their name from this stoa.',
-    note: 'Foundations have been excavated. The paintings are lost: these panels are invented shorthand, not copies of the work of Polygnotos or Mikon.', sources: [PAUSANIAS_STOA, AGORA] });
+    note: 'Part of the foundations has been excavated. The paintings are lost: these panels are invented shorthand, not copies of the work of Polygnotos or Mikon.', sources: [PAUSANIAS_STOA, AGORA] });
   b.poi({ id: 'tholos', title: 'The Tholos', position: [-15.5, 1.3, 14], status: 'evidence', radius: 4,
     body: 'This round building was the headquarters of the fifty presidents of the Council. They ate here at public expense, and some of them slept here so that officials were on hand day and night.',
     note: 'The circular plan is certain from excavation. Wall height, windows and roof are reconstructed.', sources: [ARISTOTLE, AGORA] });
