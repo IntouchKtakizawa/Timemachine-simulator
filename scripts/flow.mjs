@@ -1,0 +1,20 @@
+/** Screenshot the lab, timeline, mid-warp, journal and POI card. */
+import { open } from './harness.mjs';
+const { page, errors, close } = await open({ port: 4655 });
+await page.click('#enter');
+await page.waitForTimeout(1500);
+await page.screenshot({ path: 'shots/lab.png' });
+await page.keyboard.press('KeyT');
+await page.screenshot({ path: 'shots/timeline.png' });
+await page.click('#travel');
+await page.waitForTimeout(3000);
+await page.screenshot({ path: 'shots/launch.png' });
+await page.waitForTimeout(4200);
+await page.screenshot({ path: 'shots/tunnel.png' });
+await page.waitForFunction(() => !window.__tm.state().warping, null, { timeout: 60000 });
+await page.evaluate(() => window.__tm.teleport(4, -52, 0, 0.12));
+await page.waitForTimeout(800);
+await page.keyboard.press('KeyE');
+await page.screenshot({ path: 'shots/poi.png' });
+console.log(errors.join('\n') || 'no console errors');
+await close();
